@@ -4,7 +4,7 @@
 
 | Team member | GitHub username | Contributions |
 |---|---|---|
-| Andrew _[surname]_ | `@andrewrj03` | _[e.g. Monte Carlo engine, validation]_ |
+| Andrew _[surname]_ | `@[andrewrj03]` | _[e.g. Monte Carlo engine, validation]_ |
 | _[name]_ | `@[username]` | _[e.g. planner, imaging model, video]_ |
 | _[name]_ | `@[username]` | _[e.g. thin-film inversion, documentation]_ |
 
