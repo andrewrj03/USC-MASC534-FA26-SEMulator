@@ -4,7 +4,7 @@
 
 | Team member | GitHub username | Contributions |
 |---|---|---|
-| Andrew _[surname]_ | `@[andrewrj03]` | _[e.g. Monte Carlo engine, validation]_ |
+| Andrew Jimenez Salgado | `@andrewrj03` | Focused on the GitHub setup, PyCharm, and fed the model published data to help validate each prediction for checking the physics tab (tab 4). Wrote methods section. |
 | _[name]_ | `@[username]` | _[e.g. planner, imaging model, video]_ |
 | _[name]_ | `@[username]` | _[e.g. thin-film inversion, documentation]_ |
 
