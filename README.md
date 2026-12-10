@@ -26,23 +26,7 @@ in the caption.
 
 ## Abstract
 
-Choosing scanning electron microscope (SEM) operating conditions is usually done by trial and error, although the
-outcome is set by well-understood electron–solid physics. SEM-Twin is an open-source digital twin, delivered as a
-Streamlit application, that predicts SEM observables from first principles and turns them into an acquisition
-plan. A vectorized single-scattering Monte Carlo (MC) model of electron transport in multilayer samples gives
-interaction volumes, backscattered-electron (BSE) coefficients, information depths and X-ray generation. Probe
-optics calibrated to vendor datasheets, the Rose visibility criterion and an explicit MC of a feature embedded in
-its matrix then give the detector, beam energy, probe current and dwell time for an imaging or energy-dispersive
-X-ray spectroscopy (EDS) goal, together with noise-realistic simulated images. The MC reproduces experiment-based
-fits of the BSE coefficient to 7.8 % (Z ≤ 30) and 11.9 % (Z > 30) mean absolute deviation. Simulated images are
-calibrated on real Thermo Fisher Helios images, and a BSE-diode energy response fitted on 774 annotated images from
-four SEMs explains why the BSE phase contrast-to-noise ratio at 5 kV is 3.5× and 7.2× lower than at 10 and
-20 kV. The EDS planner
-reproduces compound/element k-ratios of the NIST 5 kV archive to 2–4 % and pure-element intensities of a NIST 20 kV
-spectrum image to within 0.97–1.18. A geometric astigmatism model calibrated on 1,260 defocused images reads defocus
-to 0.94 µm on 23 unseen locations without refitting. In an unknown-sample test, BSE at one beam energy cannot
-separate film thickness from composition, whereas a 3–25 kV series with EDS k-ratios recovers a 120 nm Ni–Al film
-as 121 [120, 122] nm.
+Selecting appropriate operating conditions for scanning electron microscopy (SEM) can be challenging for new users, who typically develop this expertise through extensive hands-on experience. The fundamental electron–solid interactions that control image formation are well known, but their impact on practical imaging choices is not always obvious. To help bridge this gap, we present SEMulator, an open-source interactive Streamlit application that simulates the SEM and recommends acquisition settings for a given sample. An interactive SEM schematic lets users explore microscope components and their functions. Additionally, SEMulator combines physics-based predictions with experimental validation to help users understand how operating conditions affect SEM imaging and analysis. Based on the user’s sample and research goal, such as revealing surface topography, resolving compositional contrast between phases, or performing elemental analysis, SEMulator also recommends a starting set of operating conditions, including the detector, beam energy, probe current, and dwell time. SEMulator uses a single-scattering Monte Carlo (MC) model to track electrons as they travel through a material, calculating interaction volumes, backscattered-electron (BSE) coefficients, information depths, and X-ray generation. Calibrated probe and detector models then translate these calculations into secondary-electron (SE) and BSE images with realistic noise, along with predicted energy-dispersive X-ray spectroscopy (EDS) count rates. The MC results agree with empirical fits to measured BSE coefficients, with mean absolute deviations of 7.8% for Z ≤ 30 and 11.9% for Z > 30. The BSE detector model, calibrated using 774 annotated images from four SEMs, accounts for the drop in phase contrast-to-noise ratio at low voltage: at 5 kV, this ratio is lower by factors of 3.5 and 7.2 compared with 10 and 20 kV, respectively. The EDS model reproduces compound-to-element k-ratios from a NIST 5 kV archive within 2%–4%. An uncertainty analysis further identifies the mean ionization energy and the stopping-power law as the dominant sources of prediction uncertainty. Taken together, these results demonstrate that SEMulator is a practical tool for studying SEM operating conditions, interpreting image contrast, and linking electron–solid interaction physics to experimental observations. SEMulator presents these relationships through an interactive interface that will be useful for both microscopy education and informed experimental decision-making.
 
 ---
 
