@@ -450,7 +450,7 @@ generated (not emitted) X-rays; Ni–Al density piecewise-linear between Al, NiA
 
 ---
 
-## II. METHODS: PRODUCT DESCRIPTION AND INSTRUCTIONS
+## II. METHODS
 
 SEM-Twin is a Python package (`semtwin/`) with a Streamlit user interface (`app/`). The package can be used on its
 own from scripts and notebooks; the app wraps it in four tabs that follow an experiment from the instrument to the
@@ -508,8 +508,7 @@ system's reduced-motion setting. Navigation is a row of five large step cards wi
 
 ### D. Inputs and outputs of each tab
 
-**TABLE VI.** Inputs and outputs of the four app tabs. (This version of the app has no unknown-sample tab; the
-thin-film inversion of Sec. III B runs from `examples/unknown_sample_demo.py`.)
+**TABLE VI.** Inputs and outputs of the four app tabs.
 
 | Tab | Inputs | Outputs |
 |---|---|---|
