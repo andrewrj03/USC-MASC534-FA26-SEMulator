@@ -452,133 +452,162 @@ generated (not emitted) X-rays; Ni–Al density piecewise-linear between Al, NiA
 
 ## II. METHODS
 
-SEM-Twin is a Python package (`semtwin/`) with a Streamlit user interface (`app/`). The package can be used on its
+### A. Product description
+
+#### 1. Overview
+
+SEMulator is a Python package (`semtwin/`) with a Streamlit user interface (`app/`). The package can be used on its
 own from scripts and notebooks; the app wraps it in four tabs that follow an experiment from the instrument to the
-sample, the acquisition plan and the validation evidence.
+sample, the acquisition plan, and the validation evidence: ① SEM column, ② Experiment setup, ③ Imaging plan, and
+④ Validation. Monte Carlo (MC) results for the test-case materials ship in `semtwin/data/mc_cache.json`, so their
+plans are instant; the first plan for any other material or film composition runs its MC (about 30 s) and is then
+cached.
 
-### A. Installation and launch
+#### 2. Inputs and outputs of each tab
 
-```bash
-git clone https://github.com/<org>/USC-MASC534-FA26-SEMulator.git
-cd USC-MASC534-FA26-SEMulator
-python -m pip install -r requirements.txt      # Python ≥ 3.10
-streamlit run app/streamlit_app.py             # opens http://localhost:8501
-```
-
-Requirements: Python ≥ 3.10 with NumPy, SciPy, Matplotlib, pandas, Streamlit ≥ 1.42 and
-streamlit-image-coordinates (`requirements.txt`); no GPU and no compiled code. Launch the app with `streamlit run`;
-running a page file such as `app/app_column.py` with the Python interpreter (or PyCharm's *Run* button) only prints
-"No runtime found" warnings and exits. In PyCharm, use a run configuration with *module* `streamlit` and parameters
-`run app/streamlit_app.py`, working directory = the repository root (a path with spaces is fine). Plans for the
-built-in materials are instant because their Monte Carlo results ship in `semtwin/data/mc_cache.json`; the first plan
-for a new material or film composition runs its MC (~30 s) and is then cached.
-
-### B. Reproducing the results
-
-Every number, table and figure in Sec. III is produced by a script in the repository. The scripts for the HCCI and
-NIST datasets also run from the derived data stored in `validation/data/`; the Helios and DeepFocus scripts need
-the original images, whose measured results are stored in `validation/data/` as well.
-
-```bash
-pytest -q                                           # 142 unit and physics tests
-python validation/run_validation.py                 # Sec. III A figures + docs/validation_results.md (~5 min)
-python examples/simulated_images_demo.py            # Sec. III B, simulated images (~15 s)
-python examples/unknown_sample_demo.py              # Sec. III B, unknown-sample inversion (~30 s)
-python validation/plan_image_gallery.py             # Sec. III C
-python validation/feature_contrast.py               # Sec. III D
-python validation/literature_benchmark.py           # Sec. III E
-python validation/real_image_comparison.py *.tif    # Sec. III F (needs the Helios TIFFs)
-python validation/histogram_realism.py *.tif        # Sec. III G (needs the Helios TIFFs)
-python validation/kv_dataset_calibration.py         # Sec. III H, then kv_learning_curve.py
-python validation/deepfocus_calibration.py          # Sec. III I (needs the DeepFocus images; also
-                                                    #   deepfocus_external_validation.py, deepfocus_test_set.py: III J, K)
-python validation/nist_5kev_eds.py                  # Sec. III L
-python validation/nist_pgm_map.py                   # Sec. III M
-python -m semtwin.build_grid                        # optional: rebuild the thin-film MC grid (~2–5 min)
-```
-
-### C. User interface
-
-The app uses a custom theme (`.streamlit/config.toml`, `app/theme.py`): navy/cyan/magenta palette, card-style
-metrics and a matching matplotlib style. The header is an animated 8-bit banner featuring *SEM-bot*, an original
-character drawn as a tiny SEM (electron gun, column with copper lens rings, chamber with viewport "eyes"): it walks across Al, Cu, Au and Si tiles, fires its beam (with an interaction-volume glow that shrinks with
-Z), emits backscattered electrons in proportion to each metal's η (Hunger–Küchler, 20 keV), hops over a charging
-insulator and sends secondary electrons to an Everhart–Thornley detector. The animation honours the operating
-system's reduced-motion setting. Navigation is a row of five large step cards with pixel icons – the cards are the tabs (styled Streamlit buttons; there is no separate tab bar). Every page still runs on each interaction and only the selected one is shown, so all inputs keep their values when you switch pages. Requires Streamlit ≥ 1.42. In tab ②, each selected material appears as a small pixel character coloured like the material (gold Au, copper Cu, dark carbides, white oxides, pale polymers) with its Z̄, density and η, wearing the chosen coating as a cap.
-
-### D. Inputs and outputs of each tab
+Table VI lists what the user enters in each tab and what the tab returns.
 
 **TABLE VI.** Inputs and outputs of the four app tabs.
 
 | Tab | Inputs | Outputs |
 |---|---|---|
-| ① SEM column | click any of 13 numbered components (high-resolution 2× schematic) on the SEM schematic (gun, anode, C1, C2, aperture, stigmator, scan coils, objective, in-lens SE, ETD, BSE detector, sample/stage, vacuum) | detailed function, governing equations and a live simulation per component (Sec. I I). Component 12 is the full **interaction-volume simulator**: trajectories, energy-deposition map, BSE spectrum, X-ray φ(z), η, penetration and information depth, for bulk, film/substrate or the coated sample from tab ②, with switchable stopping-power and *J* models |
-| ② Experiment setup | custom-material builder (formula or element fractions); sample type (bulk / thin film / particles / cross-section), materials or film (single, mixed or multilayer, Sec. II D 1), substrate (all types; with sample thickness for bulk; with no substrate the thickness is optional: 0 = thick, a value = free-standing slab such as a foil or lamella, simulated with transmission), mounting/grounding, smallest feature, electrical (conductive / semiconductor / insulating), magnetic, coating type + thickness, beam sensitivity, vacuum compatibility, research goal, source, available detectors, recommended or manual kV / current / WD / dwell | charging check (δ+η vs E0, E2 crossover, charging current), coating effect (MC η with/without coating, contrast loss, sheet resistance, continuity), magnetic beam deflection, beam beam-sensitivity and vacuum warnings, EDS minimum kV and X-ray range, Monte Carlo view of the actual (coated) sample; feeds tab ③ |
-| ③ Imaging plan | taken from tab ②; your own detector, kV, current and dwell (or manual mode in tab ②); advanced options folded away | only settings you can type into the microscope: detector, beam energy, probe current, dwell time, field width and frames (EDS: kV, current, pulse processor, dead time, live time, map dwell); two simulated images, recommended and yours; all physics details in a folded *Details* panel |
+| ① SEM column | one of 13 numbered components on the SEM schematic (gun, anode, C1, C2, aperture, stigmator, scan coils, objective, in-lens SE, ETD, BSE detector, sample/stage, vacuum) | function, governing equations, and a live simulation of each component (Sec. I I). Component 12 is the **interaction-volume simulator**: trajectories, energy-deposition map, BSE spectrum, x-ray φ(z), η, penetration and information depth for bulk, film/substrate, or the coated sample from tab ②, with switchable stopping-power and *J* models. The Stigmator page reads focus and stigmator corrections from two images |
+| ② Experiment setup | custom-material builder (formula or element fractions); sample type (bulk, thin film, particles, cross-section); materials or film (single, mixed, or multilayer; Table VII); substrate (or none: 0 = thick, a value = free-standing foil or lamella, simulated with transmission); mounting and grounding; smallest feature; electrical and magnetic behavior; coating type and thickness; beam sensitivity; vacuum compatibility; research goal; electron source; available detectors; recommended or manual kV, current, working distance, and dwell | charging check (δ + η against *E*₀, *E*₂ crossover, charging current); coating effect (MC η with and without coating, contrast loss, sheet resistance, continuity); magnetic beam deflection; beam-sensitivity and vacuum warnings; EDS minimum kV and x-ray range; MC view of the actual (coated) sample. Feeds tab ③ |
+| ③ Imaging plan | setup from tab ②; the user's own detector, kV, current, and dwell; advanced options (folded) | settings to type into the microscope: detector, beam energy, probe current, dwell time, field width, and frames (EDS: kV, current, pulse processor, dead time, live time, map dwell); simulated images for the recommended and the user's settings; physics details in a folded *Details* panel |
 | ④ Validation | material, *E*₀ | validation figures, on-demand uncertainty budget |
 
-#### 1. Thin films in tab ②
-
-Choose **Thin film on substrate**, then the film structure (Table VII):
+Thin films are entered in tab ② by choosing **Thin film on substrate** and then a film structure (Table VII).
 
 **TABLE VII.** Film structures available in tab ②, what the user enters, and typical use.
 
 | Film structure | You enter | Use it for |
 |---|---|---|
 | Single material | one material from the list (or one you defined), thickness | a film of one known material |
-| Mixed (alloy / co-deposited) | the elements present, one thickness; composition in wt % only if you switch on *Specify composition* | alloy or co-sputtered films, including **combinatorial libraries** |
+| Mixed (alloy / co-deposited) | the elements present, one thickness; composition in wt% only if you switch on *Specify composition* | alloy or co-sputtered films, including **combinatorial libraries** |
 | Multilayer | the layers, top layer first, and a thickness for each | stacks such as Au on Ti on Si |
 
-For a mixed film without a composition, the planner uses an equal (atomic) mix of the elements. On a combinatorial
-library the composition changes from spot to spot, so read the EDS plan's detection-limit column as the smallest
-fraction of each element that can still be measured anywhere on the library. Mixed-film density follows the rule of
-mixtures (1/ρ = Σ wᵢ/ρᵢ); ordered intermetallics are denser (Ni₃Al: 7.5 g/cm³ against 6.8 estimated). The first
-time a new mix is used the electron simulation runs for that composition, so the page takes ~30 s. The thickness
-inversion of tab ④ fits one film on a substrate; for a multilayer it describes the top layer only.
+For a mixed film without a composition, the planner uses an equal (atomic) mix of the elements. Mixed-film density
+follows the rule of mixtures, $1/\rho = \sum_i w_i/\rho_i$; ordered intermetallics are denser (Ni₃Al: 7.5 g/cm³
+against 6.8 g/cm³ estimated). The thickness inversion (`examples/unknown_sample_demo.py`) fits one film on a
+substrate; for a multilayer it describes the top layer only.
 
-#### 2. Reading the outputs
+#### 3. User interface
 
-* **Imaging plan (tab ③).** The page is kept to what the user sets on the microscope. A note under each recommendation says it
-  is a baseline: a physics-based starting point that the user adjusts at their discretion on the live image. The headline card gives
-  the detector, beam energy, probe current, dwell time and field width (HFW, with the frame size), plus the number of
-  frames to integrate if one is not enough. Below it the user enters their own detector, kV, current and dwell, and
-  two simulated images are shown side by side, recommended and yours, each with a one-line verdict (clean image /
-  visible but grainy / not visible) and the number of test features seen. Everything else is in the folded
-  *Details* panel: the candidate table lists every beam energy tried with its contrast *C*, $C\sqrt{N}$ [Eq. (14)],
-  pixel SNR, per-pixel CNR, frame count and edge sharpness $d_{eff}$ [Eq. (16)]. A setting is *clean* when pixel
-  SNR ≥ 20 and per-pixel CNR ≥ 8; $C\sqrt{N}$ ≥ 5 only means *detectable*. Warnings name the limit that bound the
-  choice (current cap, probe size, frame time, charging, magnetism). The simulated images are drawn at the planned
-  pixel size and dose, and each test feature is scored with the ideal-observer d′ [Eq. (32)].
-  For phase (composition) contrast, a setting on an SE detector (ETD, in-lens SE) is never declared better than
-  the BSE plan: SE contrast between phases comes mostly from the top nanometres (surface, oxide, coating; a carbon
-  coat makes it nearly uniform), not from Z. Before this, ETD at 15 kV / 0.8 nA on carbon-coated LaPO₄ particles on
-  Al was reported as "already the best choice".
-* **EDS plan (tab ③, goal "Elemental analysis").** The card gives beam energy, probe current, pulse processor,
-  dead time, the spot live time for 1 % on every line, the map dwell, map pixel and map time. In the folded details,
-  for each element: line used, rate (≤ marks an upper bound),
-  live time for 1 % precision, expected error from the NIST archive, detection limit for a 100 s spot and for one map
-  pixel, and where the rate came from (MC, measured L/M yield, or your Si K calibration).
-* **Thin-film inversion (tab ④).** Posterior means with 68 % credible intervals and the 1σ/2σ/3σ likelihood
-  regions [Eq. (18)].
+The app uses a custom theme (`.streamlit/config.toml`, `app/theme.py`) with a navy, cyan, and magenta palette,
+card-style metrics, and a matching Matplotlib style. The header is an animated 8-bit banner featuring *SEM-bot*, an
+original character drawn as a tiny SEM that walks across Al, Cu, Au, and Si tiles, fires its beam, emits
+backscattered electrons in proportion to each metal's η (Hunger–Küchler, 20 keV), and hops over a charging insulator;
+the animation honors the operating system's reduced-motion setting. Navigation is a row of four large step cards that
+act as the tabs. Every page runs on each interaction and only the selected one is shown, so inputs keep their values
+when the user switches pages. In tab ②, each selected material appears as a small pixel character colored like the
+material, with its mean *Z*, density, and η, wearing the chosen coating as a cap.
 
-### E. Worked example and screenshots
+#### 4. Code organization
 
-**Sample.** Al matrix with Cu-rich precipitates, smallest feature 500 nm, Schottky FEG, goal "composition", all
-detectors available. Figs. 1, 2 and 3 show the app for this sample. In tab ② the setup checks report a
-conducting sample that needs no coating. In tab ③ the planner scans 1–30 kV (Table VIII): below 5 kV the
-smallest current on the ladder (6.3 pA) cannot give a clean image in 16 frames, so those rows fail. At 5–30 kV every
-row is clean. Following the operator rule for composition (the kV closest to 15 kV that keeps ≥ 85 % of the best
-contrast, Sec. I F), it recommends the in-lens BSE detector at **15 kV, 1.6 nA, 1 µs**, one frame of 1024² pixels
-(1.05 s), with pixel SNR 28 and per-pixel CNR 13.6. The image the app renders for this plan is the top-left panel of the gallery
-in Sec. III C. Lower kV would sharpen the phase edges ($d_{eff}$ = 15 nm at 10 kV against 36 nm at 15 kV)
-at the cost of pixel CNR. For 100 nm Ni/Cr/Fe phases, whose bulk BSE contrast is only 4.9 %, the planner needs
-15 kV, 3.2 nA and 10 µs for a clean single frame.
+```
+semtwin/            physics package
+  montecarlo.py     MC engine (Eqs. 1–5)
+  analytical.py     closed-form models (Eqs. 6–12)
+  components.py     physics of every column component (Sec. I I)
+  sample_setup.py   experiment-setup checks: charging, coating, magnetism, heating, EDS (Sec. I J)
+  optics.py         probe formation (Eq. 13)
+  detection.py      Rose criterion, SNR, dwell time (Eqs. 14–15); BSE-detector energy response (Eq. 33)
+  planner.py        acquisition planner (Eqs. 16–17)
+  imaging.py        synthetic SE/BSE images with calibrated detector responses
+  eds_plan.py       EDS plan: rates, live times, detection limits
+  real_images.py    reads Thermo Fisher/FEI TIFFs and simulates the same acquisition
+  focus.py          defocus and astigmatism from an image pair (Eq. 34)
+  histogram_cnn.py  histogram features, 1-D CNN, TOPSIS, PSO
+  literature.py     Bielicka et al. (2025) optimum conditions
+  thinfilm.py       thin-film forward model and Bayesian inversion (Eq. 18)
+  uncertainty.py    uncertainty budget (Eq. 19)
+  data/             MC cache, Ni–Al/Si thin-film grid, focus calibration
+app/                streamlit_app.py (entry point), app_column.py (tab ①), app_setup.py (tab ②),
+                    app_focus.py (focus assistant), assets/ (schematic and its generator)
+validation/         validation scripts and derived data (data/)
+examples/           simulated_images_demo.py, unknown_sample_demo.py, planner_sweep.py
+tests/              pytest suite
+docs/               figures/, screenshots/, auto-generated result tables
+```
 
-**TABLE VIII.** Candidate settings evaluated by the planner for the worked example (in-lens BSE, Al
-matrix with 500 nm Cu-rich precipitates, Schottky FEG, 1024² frame). *C*: feature contrast; pixel SNR and CNR for
-one frame; *clean*: pixel SNR ≥ 20 and per-pixel CNR ≥ 8 (with ≤ 16 frames). Recommended row in bold.
+### B. Instructions
 
-| E₀ (kV) | Current (nA) | Dwell (µs) | Probe (nm) | *C* | $C\sqrt{N}$ | Pixel SNR | Pixel CNR | Frames | Clean | $d_{eff}$ (nm) |
+#### 1. Install and launch
+
+1. Clone the repository, create a virtual environment, and install the requirements:
+   ```bash
+   git clone https://github.com/<org>/USC-MASC534-FA26-SEMulator.git
+   cd USC-MASC534-FA26-SEMulator
+   python -m venv .venv                        # use python3 on macOS/Linux if python is not found
+   source .venv/bin/activate                   # Windows: .venv\Scripts\activate
+   python -m pip install -r requirements.txt   # Python ≥ 3.10
+   ```
+   The requirements are NumPy, SciPy, Matplotlib, pandas, Streamlit ≥ 1.42, streamlit-image-coordinates, and pytest;
+   no GPU or compiled code is needed.
+2. Launch the app with `streamlit run app/streamlit_app.py`; it opens at `http://localhost:8501`. Page files such as
+   `app/app_column.py` cannot be run on their own: from a terminal they stop with
+   `ModuleNotFoundError: No module named 'semtwin'`, and PyCharm's Run button only prints "No runtime found" warnings.
+   In PyCharm, use a run configuration with module `streamlit`, parameters `run app/streamlit_app.py`, and the
+   repository root as the working directory (a path with spaces is fine).
+3. Optionally, run `pytest -q` to check the installation with the 142 unit and physics tests.
+
+#### 2. Specify the inputs (tab ②)
+
+4. Under "Sample type", choose bulk, thin film on substrate, particles on substrate, or cross-section, and select the
+   materials. Materials come from the library or can be added by chemical formula (e.g., `Ni0.6Al0.4`) or by picking
+   elements in atomic or weight percent. For a thin film, choose the film structure (Table VII) and enter each layer's
+   thickness.
+5. Set the substrate, the smallest feature to be imaged, the mounting and grounding, the electrical and magnetic
+   behavior, the conductive coating, the beam sensitivity, and the vacuum compatibility.
+6. Under "What do you want to learn?", choose the research goal: surface topography, high-resolution surface detail
+   (< 10 nm), compositional (phase) contrast, elemental analysis (EDS), thin-film or buried-layer thickness, or
+   particle size and shape. Then choose the electron source (tungsten hairpin, LaB₆, Schottky FEG, or cold FEG) and the
+   detectors on your SEM.
+7. Read the setup checks (charging, coating effect, magnetic deflection, and for EDS the minimum beam energy and x-ray
+   range), and resolve any warning before planning.
+
+#### 3. Interpret the outputs (tab ③)
+
+8. **Imaging plan.** The headline card gives the detector, beam energy, probe current, dwell time, and field width
+   (HFW, with the frame size), plus the number of frames to integrate if one is not enough. A note under each
+   recommendation states that it is a physics-based starting point to refine on the live image.
+9. **Your settings.** Enter your own detector, kV, current, and dwell below the card. The recommended image and yours
+   are shown side by side, each with a one-line verdict (clean image, visible but grainy, or not visible) and the number
+   of test features seen. A setting is *clean* when pixel SNR ≥ 20 and per-pixel CNR ≥ 8; $C\sqrt{N} \ge 5$
+   [Eq. (14)] only means *detectable*. The images are drawn at the planned pixel size and dose, and each test feature is
+   scored with the ideal-observer *d*′ [Eq. (32)].
+10. **Details panel.** It lists every beam energy tried with its contrast *C*, $C\sqrt{N}$, pixel SNR, per-pixel CNR,
+    frame count, and edge sharpness $d_{eff}$ [Eq. (16)]. Warnings name the limit that bound the choice: current cap,
+    probe size, frame time, charging, or magnetism. For phase contrast, an SE detector is never ranked above the BSE
+    plan, because SE contrast between phases comes mostly from the top nanometers (surface, oxide, or coating) rather
+    than from *Z*.
+11. **EDS plan** (goal "Elemental analysis"). The card gives the beam energy, probe current, pulse processor, dead
+    time, spot live time for 1% precision on every line, map dwell, map pixel, and map time. The folded details list,
+    for each element, the line used, the rate (≤ marks an upper bound), the live time for 1% precision, the expected
+    error from the NIST archive, the detection limit for a 100 s spot and for one map pixel, and the source of the rate
+    (MC, measured L/M yield, or your Si K calibration). On a combinatorial library, read the detection-limit column as
+    the smallest fraction of each element that can still be measured anywhere on the library.
+12. **Physics and evidence.** In tab ①, click a component to see its equations and live model; the Stigmator page
+    returns working-distance and stigmator corrections from two images taken at working distance ± δ/2. In tab ④,
+    choose a material and beam energy to see the validation figures and uncertainty budget.
+
+#### 4. Worked example and screenshots
+
+For an Al matrix with 500 nm Cu-rich precipitates on a Schottky FEG (goal: compositional contrast, all detectors
+available), tab ② reports a conducting sample that needs no coating (Fig. 1). Tab ③ scans 1–30 kV (Table VIII):
+below 5 kV, the smallest current on the ladder (6.3 pA) cannot give a clean image within 16 frames, so those rows
+fail; from 5 to 30 kV every setting is clean. Following the composition rule (the kV closest to 15 kV that keeps
+≥ 85% of the best contrast, Sec. I F), the planner recommends the in-lens BSE detector at **15 kV, 1.6 nA, 1 µs**,
+one 1024² frame (1.05 s), with pixel SNR 28 and per-pixel CNR 13.6 (Fig. 2). Lower beam energy sharpens the phase
+edges ($d_{eff}$ = 15 nm at 10 kV against 36 nm at 15 kV) at the cost of pixel CNR. For 100 nm Ni/Cr/Fe phases, whose
+bulk BSE contrast is only 4.9%, the planner needs 15 kV, 3.2 nA, and 10 µs for a clean single frame. Figure 3 shows
+the interaction volume of the same sample in tab ①.
+
+**TABLE VIII.** Candidate settings evaluated by the planner for the worked example (in-lens BSE, Al matrix with
+500 nm Cu-rich precipitates, Schottky FEG, 1024² frame). *C*: feature contrast; pixel SNR and CNR for one frame;
+*clean*: pixel SNR ≥ 20 and per-pixel CNR ≥ 8 (with ≤ 16 frames). The recommended row is in bold.
+
+| *E*₀ (kV) | Current (nA) | Dwell (µs) | Probe (nm) | *C* | $C\sqrt{N}$ | Pixel SNR | Pixel CNR | Frames | Clean | $d_{eff}$ (nm) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1–3 | 0.0063 | 0.1 | 0.6–1.1 | 0.40–0.42 | 0 | 0 | 0 | 16 | no | 10–64 |
 | 5 | 3.2 | 1 | 2.2 | 0.436 | 39.1 | 25.4 | 11.1 | 1 | yes | 5.7 |
@@ -591,61 +620,40 @@ one frame; *clean*: pixel SNR ≥ 20 and per-pixel CNR ≥ 8 (with ≤ 16 frames
 | 30 | 1.6 | 1 | 0.9 | 0.515 | 49.0 | 26.9 | 13.9 | 1 | yes | 96.5 |
 
 ![FIG. 1](docs/screenshots/tab2_setup.png)
-**FIG. 1.** Screenshot of tab ② (Experiment setup) for the worked example: sample type, materials,
-smallest feature, electrical and magnetic properties, coating and goal (left), and the charging, coating and EDS
-checks they produce (right).
+**FIG. 1.** Screenshot of tab ② (Experiment setup) for the worked example: sample type, materials, smallest feature,
+electrical and magnetic properties, coating, and goal (left), and the charging, coating, and EDS checks they produce
+(right).
 
 ![FIG. 2](docs/screenshots/tab3_plan.png)
-**FIG. 2.** Screenshot of tab ③ (Imaging plan) for the same sample: the recommended detector and settings,
-the table of candidate beam energies (Table VIII) and the simulated BSE and SE images at the planned pixel size
-and dose.
+**FIG. 2.** Screenshot of tab ③ (Imaging plan) for the same sample: the recommended detector and settings, the table of
+candidate beam energies (Table VIII), and the simulated recommended and user images at the planned pixel size and dose.
 
 ![FIG. 3](docs/screenshots/tab1_interaction_volume.png)
-**FIG. 3.** Screenshot of tab ① (SEM column), component 12, the interaction-volume simulator: MC
-trajectories, energy-deposition map, BSE energy spectrum and X-ray depth distribution φ(z) for the sample of tab ②.
+**FIG. 3.** Screenshot of tab ① (SEM column), component 12, the interaction-volume simulator: MC trajectories,
+energy-deposition map, BSE energy spectrum, and x-ray depth distribution φ(z) for the sample of tab ②.
 
-### F. Code organization
+#### 5. Reproducing the results
 
+Every number, table, and figure in Sec. III is produced by a script in the repository. The scripts for the HCCI and
+NIST data sets run from the derived data stored in `validation/data/`; the Helios and DeepFocus scripts need the
+original images, whose measured results are also stored in `validation/data/`.
 
+```bash
+python validation/run_validation.py                 # Sec. III A figures + docs/validation_results.md (~5 min)
+python examples/simulated_images_demo.py            # Sec. III B, simulated images (~15 s)
+python examples/unknown_sample_demo.py              # Sec. III B, unknown-sample inversion (~30 s)
+python validation/plan_image_gallery.py             # Sec. III C
+python validation/feature_contrast.py               # Sec. III D
+python validation/literature_benchmark.py           # Sec. III E
+python validation/real_image_comparison.py *.tif    # Sec. III F (needs the Helios TIFFs)
+python validation/histogram_realism.py *.tif        # Sec. III G (needs the Helios TIFFs)
+python validation/kv_dataset_calibration.py         # Sec. III H, then kv_learning_curve.py
+python validation/deepfocus_calibration.py          # Sec. III I (needs the DeepFocus images;
+                                                    #   also deepfocus_external_validation.py and deepfocus_test_set.py: III J, K)
+python validation/nist_5kev_eds.py                  # Sec. III L
+python validation/nist_pgm_map.py                   # Sec. III M
+python -m semtwin.build_grid                        # optional: rebuild the thin-film MC grid (~2–5 min)
 ```
-semtwin/            physics package
-  montecarlo.py     MC engine (Eqs. 1–5)
-  analytical.py     closed-form models (Eqs. 6–12)
-  components.py     physics of every column component (Sec. I I)
-  sample_setup.py   experiment-setup checks: charging, coating, magnetism, heating, EDS (Sec. I J)
-  optics.py         probe formation (Eq. 13)
-  detection.py      Rose criterion, SNR, dwell time (Eqs. 14–15); measured BSE-diode energy response (Eq. 33)
-  histogram_cnn.py  histogram features, 1-D CNN, TOPSIS, PSO (Rahul V. M. et al. 2023)
-  focus.py          defocus + astigmatism from an image pair (Eq. 34), DeepFocus calibration, ridge correction
-  planner.py        acquisition planner (Eqs. 16–17)
-  imaging.py        synthetic SE/BSE images (particle phantom, calibrated detector response)
-  real_images.py    read Thermo Fisher/FEI TIFFs, measure real images, simulate the same acquisition
-  literature.py     Bielicka et al. (2025) optimum conditions
-  thinfilm.py       thin-film forward model + Bayesian inversion (Eq. 18)
-  uncertainty.py    uncertainty budget (Eq. 19)
-  data/             precomputed Ni–Al/Si MC grid
-app/streamlit_app.py, app/app_column.py (tab ①), app/app_focus.py (focus assistant on the Stigmator page),
-app/app_setup.py (tab ②), app/assets/ (schematic + its generator)
-validation/         run_validation.py, feature_contrast.py, literature_benchmark.py, real_image_comparison.py,
-                    histogram_realism.py, kv_dataset_calibration.py, kv_learning_curve.py,
-                    deepfocus_pairs.py, deepfocus_calibration.py (Sec. III I; needs the DeepFocus images),
-                    deepfocus_external_validation.py (Sec. III J; needs the DeepFocus train_valid images),
-                    deepfocus_test_set.py (Sec. III K; needs the DeepFocus test images),
-                    nist_5kev_eds.py (Sec. III L; runs from validation/data, or re-reads the NIST archive),
-                    nist_pgm_map.py (Sec. III M; runs from validation/data, or re-reads the 1 GB spectrum image),
-                    plan_image_gallery.py (Sec. III C),
-                    data/ (experimental_eta.csv, bielicka2025_optimal_conditions.csv, real_image_calibration.json,
-                    histogram_realism.json, kv_dataset_phase_stats.json, kv_dataset_metadata.csv,
-                    kv_dataset_calibration.json, deepfocus_pairs.csv, deepfocus_lolo.json,
-                    deepfocus_lolo_predictions.csv, deepfocus_external_validation.json,
-                    deepfocus_external_predictions.csv, deepfocus_test_set.json, deepfocus_test_predictions.csv)
-examples/           simulated_images_demo.py, unknown_sample_demo.py, planner_sweep.py
-tests/              pytest suite
-docs/               figures/, screenshots/, auto-generated result tables
-```
-
----
-
 ## III. RESULTS: QUANTITATIVE ANALYSIS AND VALIDATION
 
 ### A. Core electron–solid physics: interaction volume, η, range, thin films, probe and uncertainty
