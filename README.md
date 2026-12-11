@@ -4,9 +4,11 @@
 
 | Team member | GitHub username | Contributions |
 |---|---|---|
-| Andrew Jimenez Salgado | `@andrewrj03` | Focused on the GitHub setup, PyCharm, and fed the model published data to help validate each prediction for checking the physics tab (tab 4). Wrote methods section. |
-| Lonnie Calhoun | `@[username]` | _[e.g. planner, imaging model, video]_ |
-| _[name]_ | `@[username]` | _[e.g. thin-film inversion, documentation]_ |
+| Andrew Jimenez Salgado | `@andrewrj03` | Focused on the GitHub setup, PyCharm, and fed the model published data to help validate each prediction for checking the physics tab (tab 4). Wrote methods section. Edited walkthrough video.  |
+| Lonnie Calhoun | `@ldcalhoun24` | Focused on tab 1 to also validate the physics shown in the tab for the components. Verified and wrote the methods and discussion sections. Helped evaluate if recommended settings were reasonable(Tab 3). Proofread the document. Edited walkthrough video. |
+| Veronica Martinez Pesante | `@vdmartin15` | Focused on Tabs 2 and 3 of the application, adding datasets for model training and validation. Performed tests and compared the recommended imaging parameters with experimental results reported in the literature to assess their suitability. Additionally, I collaborated with my research group to test materials and evaluate whether the recommended settings were reasonable. Improved the application’s visual design and layout. Proofread the document and verified the contents. |
+| Arun Saji | `@Arun23-pixel` | Focused on tab 1 to validate the physics, verify the equations and definitions presented for each component of the SEM. Added the DeepFocus dataset to validate the model. Proofread the document and verified scientific explanations. Helped evaluate if recommended settings were reasonable(Tab 3). |
+
 
 **Walkthrough video:** _[link]_ · **Instructor:** Dr. Yu-Tsun Shao (`ys755`)
 
