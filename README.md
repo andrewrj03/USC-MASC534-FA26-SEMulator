@@ -5,7 +5,7 @@
 | Team member | GitHub username | Contributions |
 |---|---|---|
 | Andrew Jimenez Salgado | `@andrewrj03` | Focused on the GitHub setup, PyCharm, and fed the model published data to help validate each prediction for checking the physics tab (tab 4). Wrote methods section. |
-| _[name]_ | `@[username]` | _[e.g. planner, imaging model, video]_ |
+| Lonnie Calhoun | `@[username]` | _[e.g. planner, imaging model, video]_ |
 | _[name]_ | `@[username]` | _[e.g. thin-film inversion, documentation]_ |
 
 **Walkthrough video:** _[link]_ · **Instructor:** Dr. Yu-Tsun Shao (`ys755`)
