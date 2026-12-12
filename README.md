@@ -10,7 +10,7 @@
 | Arun Saji | `@Arun23-pixel` | Focused on tab 1 to validate the physics, verify the equations and definitions presented for each component of the SEM. Added the DeepFocus dataset to validate the model. Proofread the document and verified scientific explanations. Helped evaluate if recommended settings were reasonable(Tab 3). |
 
 
-**Walkthrough video:** _[link]_ · **Instructor:** Dr. Yu-Tsun Shao (`ys755`)
+**Walkthrough video:** [_[link]_](https://drive.google.com/file/d/1nBYa_XyC6s28tsRuImWemKAuOVgs9cs0/view?usp=sharing) · **Instructor:** Dr. Yu-Tsun Shao (`ys755`)
 
 This README is written as a short scientific paper, organized after the *AIP Style Manual*
 (4th ed.) used by *Journal of Applied Physics* and *Applied Physics Letters*:
