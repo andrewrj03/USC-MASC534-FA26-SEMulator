@@ -2,7 +2,7 @@
 
 **USC MASC 534 – Materials Characterization, Fall 2026 · Term Project**
 
-| Team member | GitHub username | Contributions |
+| Group member | GitHub username | Contributions |
 |---|---|---|
 | Andrew Jimenez Salgado | `@andrewrj03` | Focused on the GitHub setup, PyCharm, and fed the model published data to help validate each prediction for checking the physics tab (tab 4). Wrote methods section. Edited walkthrough video.  |
 | Lonnie Calhoun | `@ldcalhoun24` | Focused on tab 1 to also validate the physics shown in the tab for the components. Verified and wrote the methods and discussion sections. Helped evaluate if recommended settings were reasonable(Tab 3). Proofread the document. Edited walkthrough video. |
