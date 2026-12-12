@@ -72,6 +72,7 @@ deposition, and backscattering.<sup>4</sup> A screened Rutherford cross section 
 describes elastic scattering:
  
 $$\sigma_{el} = 5.21\times10^{-21} \frac{Z^2}{E^2} \frac{4\pi}{a_s(1+a_s)}\left(\frac{E+511}{E+1024}\right)^2\ \text{cm}^2,\qquad a_s = 3.4\times10^{-3} \frac{Z^{0.67}}{E}.\qquad\text{(1)}$$ 
+
 Here, $E$ is the electron energy in keV, $Z$ is the atomic number, and $a_s$ is the dimensionless screening parameter.
 The cross section represents an effective area associated with the probability of scattering and, based on
 Thomas–Fermi screening, $a_s$ approximately accounts for shielding of the nucleus by atomic electrons, which modifies
@@ -128,34 +129,34 @@ Backscattered electrons are incident electrons that scatter sufficiently within 
 exit through the entrance surface. Their yield is commonly described by the backscattered-electron coefficient, which
 represents the fraction of incident electrons that are backscattered from the material:
  
-$$\eta = \frac{N_{BSE}}{N_{incident}}.$$
- 
+$$\eta = C_{HK} E_0^{m},\qquad m = 0.1382 - \frac{0.9211}{\sqrt{Z}},$$
+
 The empirical BSE coefficient is represented by the Hunger–Küchler fit:<sup>9</sup>
  
 $$\eta = C_{HK}\,E_0^{m},\qquad m = 0.1382 - \frac{0.9211}{\sqrt{Z}},$$
  
-$$C_{HK} = 0.1904 - 0.2236\ln Z + 0.1292(\ln Z)^2 - 0.01491(\ln Z)^3. \tag{4}$$
- 
+$$C_{HK} = 0.1904 - 0.2236\ln Z + 0.1292(\ln Z)^2 - 0.01491(\ln Z)^3.\qquad\text{(4)}$$
+
 The incident energy $E_0$ is entered numerically in keV, following the convention of the empirical fit. For compounds,
 the model uses the mass-fraction-weighted approximation:
  
-$$\eta = \sum_i w_i\,\eta_i.$$
- 
+$$\eta = \sum_i w_i \eta_i.$$
+
 Elements with higher atomic numbers generally scatter more electrons through large angles, making them more likely to
 escape back through the surface. Under comparable imaging conditions, higher-Z phases therefore tend to appear brighter
 in BSE images. This difference in brightness is known as atomic-number contrast, and this can be realized by the
 following equation:
  
-$$\eta_{compound} = \sum_i w_i\,\eta_i,\qquad \sum_i w_i = 1.$$
- 
+$$\eta_{compound} = \sum_i w_i \eta_i,\qquad \sum_i w_i = 1.$$
+
 Here, $w_i$ is the mass fraction of element $i$, and $\eta_i$ is its elemental BSE coefficient at the selected beam
 energy. Because the BSE coefficient generally increases with atomic number, differences in BSE intensity can reveal
 compositional variations.
  
 The secondary-electron (SE) yield follows a semi-empirical model based on Seiler:<sup>10</sup>
  
-$$\delta = \frac{1}{2}\,S(E)\,\frac{\ell_{esc}}{\varepsilon}\left(1 - e^{-R_{KO}/\ell_{esc}}\right)F_{tilt}(\theta)\,(1+\beta\eta). \tag{5}$$
- 
+$$\delta = \frac{1}{2} S(E) \frac{\ell_{esc}}{\varepsilon}\left(1 - e^{-R_{KO}/\ell_{esc}}\right)F_{tilt}(\theta) (1+\beta\eta).\qquad\text{(5)}$$
+
 Here,
  
 $$\ell_{esc} = \frac{9\ \text{nm g cm}^{-3}}{\rho},\qquad \varepsilon = 30\ \text{eV},\qquad \beta = 2.$$
@@ -178,12 +179,12 @@ achievable at a specified accelerating voltage and beam current. The model defin
 containing 50% of the total probe current, also called FW50, which sums the source, diffraction, spherical, and
 chromatic aberration terms after Barth and Kruit:<sup>12,13</sup>
  
-$$d_p = \sqrt{\Big[d_I^{1.3} + \big(d_A^4 + d_S^4\big)^{1.3/4}\Big]^{2/1.3} + d_C^2}, \tag{6}$$
- 
+$$d_p = \sqrt{\Big[d_I^{1.3} + \big(d_A^4 + d_S^4\big)^{1.3/4}\Big]^{2/1.3} + d_C^2},\qquad\text{(6)}$$
+
 where
  
-$$d_I = \frac{1}{\alpha_p}\sqrt{\frac{4I_p}{\pi^2B_rV}},\qquad d_A = \frac{0.54\,\lambda_e}{\alpha_p},\qquad d_S = 0.18\,C_s\,\alpha_p^3,\qquad d_C = 0.34\,C_c\,\frac{\Delta E}{eV}\,\alpha_p.$$
- 
+$$d_I = \frac{1}{\alpha_p}\sqrt{\frac{4I_p}{\pi^2B_rV}},\qquad d_A = \frac{0.54 \lambda_e}{\alpha_p},\qquad d_S = 0.18 C_s \alpha_p^3,\qquad d_C = 0.34 C_c \frac{\Delta E}{eV} \alpha_p.$$
+
 These four terms represent different mechanisms that broaden the electron probe. Because each mechanism produces a
 different intensity distribution, their contributions are combined using this approximation rather than by directly
 adding the individual diameters. This provides a more realistic estimate of the resulting probe size.
@@ -231,8 +232,8 @@ A solid-state BSE detector produces a response that depends on the energy deposi
 threshold, with an additional contribution from amplifier noise.<sup>15</sup> The model expresses this response as an
 effective number of detected electrons:
  
-$$n_{eff} = N\,\frac{E_{dep}^2}{E_{dep}^2 + K\,I_{ref}/I_p},\qquad E_{dep} = 0.69\,E_0 - E_{th}. \tag{7}$$
- 
+$$n_{eff} = N \frac{E_{dep}^2}{E_{dep}^2 + K I_{ref}/I_p},\qquad E_{dep} = 0.69 E_0 - E_{th}.\qquad\text{(7)}$$
+
 The factor $0.69E_0$ represents the mean BSE energy estimated from the Monte Carlo simulations. The threshold energy
 $E_{th}$ and noise parameter $K$ are fitted for each instrument (Sec. III C), and $I_{ref}$ is a reference current.
 Both currents use the same units. When energies are expressed in keV, $K$ has units of keV². The effective count
@@ -251,8 +252,8 @@ photon energies are specific to each element, allowing EDS to identify the eleme
 The developed model estimates the probability of K-shell ionizations that are tallied along each electron trajectory
 using the cross section<sup>16</sup>
  
-$$Q_K = 6.51\times10^{-20}\,\frac{n_s\,b_s\ln U}{U\,E_c^2}\ \text{cm}^2,$$
- 
+$$Q_K = 6.51\times10^{-20} \frac{n_s b_s\ln U}{U E_c^2}\ \text{cm}^2,$$
+
 where $U = E/E_c$ is the overvoltage ratio, $E_c$ is the K-shell ionization energy, $n_s = 2$, and $b_s = 0.35$. Both
 $E$ and $E_c$ are expressed in keV, consistent with the prefactor's units of cm² keV². Here the parameter $n_s = 2$
 represents the two K-shell electrons, while $b_s = 0.35$ is the model's chosen coefficient. The overvoltage $U$
@@ -270,8 +271,8 @@ increases with atomic number, so a larger fraction of K-shell vacancies produces
  
 The geometrical X-ray count-rate estimate and the Currie detection limit<sup>18</sup> are
  
-$$R_X = \frac{I_p}{e}\,N_x\,\frac{\Omega}{4\pi},\qquad c_L = \frac{3.29\sqrt{B}}{R_{100}\,t_{live}}. \tag{8}$$
- 
+$$R_X = \frac{I_p}{e} N_x \frac{\Omega}{4\pi},\qquad c_L = \frac{3.29\sqrt{B}}{R_{100} t_{live}}.\qquad\text{(8)}$$
+
 Here, $N_x$ is the number of generated photons per incident electron, $\Omega$ is the detector solid angle, $B$ is the
 number of continuum counts within the peak window during live time $t_{live}$, and $R_{100}$ is the pure-element count
 rate. With $I_p$ in amperes and $t_{live}$ in seconds, the count rates are expressed in s⁻¹.
