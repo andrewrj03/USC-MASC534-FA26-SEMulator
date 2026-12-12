@@ -1257,14 +1257,14 @@ counts per binned pixel; dotted: Poisson.
 
 ---
 
-## IV. DISCUSSION: LIMITATIONS AND FUTURE IMPROVEMENTS
+## IV. DISCUSSION
 
 The validation in Sec. III separates what SEM-Twin predicts from first principles (MC generation of BSE and X-rays,
 probe size, counting statistics, k-ratios) from what it had to calibrate on measurements (detector efficiency and
 energy response, SE yield of insulators, soft-line X-ray efficiency, astigmatism scale). The limitations below follow
 the same split.
 
-### A. Limitations of the physical models
+### A. Limitations
 
 1. **Elastic scattering.** Screened-Rutherford cross sections over-predict η by ~7–19 % for Z > 30, worst at low E₀
    (Table IX). Tabulated Mott cross sections such as ELSEPA<sup>63</sup> are the standard remedy.
@@ -1340,15 +1340,9 @@ testing the focus assistant on a live microscope.
 
 ## ACKNOWLEDGMENTS
 
-This work was done as the term project of USC MASC 534 (Materials Characterization, Fall 2026, instructor
-Dr. Yu-Tsun Shao). We thank the authors who made their data public: D. E. Newbury and N. W. M. Ritchie (NIST 5 kV
-spectrum archive) and N. W. M. Ritchie (platinum-group-mineral spectrum image), both U.S. Government works
-distributed under the NIST open license; B.-I. Bachmann, M. Stiefel, M. Müller and F. Mücklich (HCCI SEM dataset,
-Zenodo); P. J. Schubert, R. Saxena and J. Kornfeld (DeepFocus images); M. Bielicka *et al.* (optimal SEM conditions,
-their Table 1); and F. Akbari *et al.* (measured backscatter database). The Helios images were recorded at the USC
-Core Center of Excellence in Nano Imaging (CNI). Only derived quantities from these datasets are stored in this
-repository; the raw data remain with their authors. The SEM schematic of tab ① and the *SEM-bot* banner are
-original drawings made for this project.
+We thank Dr. Yu-Tsun Shao for his valuable feedback and guidance, which helped shape this project from an acquisition planner into a validated digital simulator. His suggestions, including the use of literature benchmarks and uncertainty analysis, which signifciantly strengthened the project. We also acknowledge the authors of References 23–26 for making their data publicly available and the USC Core Center of Excellence in Nano Imaging (CNI) for providing access to instrumentation.
+Claude (Anthropic) was used to assist with code, documentation, and validation-script development. ChatGPT was used to verify the sources used by Claude as well as search for relevant data sets for training the model. All generated work was reviewed by the team, which independently checked equations against the cited literature, verifeid units and hand calculations, and compared model outputs with published data.
+
 
 ### Data availability
 
