@@ -32,425 +32,329 @@ Selecting appropriate operating conditions for scanning electron microscopy (SEM
 
 ---
 
-## I. INTRODUCTION: PHYSICAL BACKGROUND
+## I. INTRODUCTION
 
-### A. Motivation and scope
+In scanning electron microscopy (SEM), a focused electron beam scans across a specimen one point at a time. Within the
+material, electrons change direction through elastic scattering and lose energy through inelastic interactions. Some
+escape as backscattered electrons (BSEs), while inelastic interactions can produce secondary electrons (SEs) and
+characteristic X-rays. These signals provide information about surface topography, composition, and elemental content.
+ 
+The quality of the resulting image and analytical performance depend on where these signals originate, the size of the
+electron probe, and how efficiently the signals are detected. Beam energy influences electron penetration and signal
+excitation, while probe current and dwell time determine the number of incident electrons contributing to each
+measurement. Together with detector response and counting statistics, these factors affect whether a small feature
+can be resolved and distinguished from noise.<sup>1,2</sup> Choosing suitable operating conditions therefore requires
+balancing competing effects: a change that improves signal strength may reduce spatial resolution or increase the
+electron dose. Although users often develop this judgment through trial and error, understanding the underlying
+physics helps them choose conditions suited to the specimen and the measurement goal.
+ 
+To support these decisions, the SEMulator was developed. It is an open-source digital twin implemented as an
+interactive Streamlit application. SEMulator combines Monte Carlo (MC) simulations of electron transport with
+analytical models and empirical calibration to explore how operating conditions affect SE and BSE imaging, as well as
+energy-dispersive X-ray spectroscopy (EDS) of flat, conducting specimens. It estimates interaction volumes and signal
+yields, accounts for probe and detector behavior, and predicts SEM images and EDS count rates. It also recommends
+starting conditions that users can refine for their material, instrument, and experimental goals. The application
+also includes an interactive SEM schematic that allows users to select individual components to learn about their
+functions and roles in microscope operation.
+ 
+The models draw on the physical principles covered in the MASC 534 lectures<sup>3</sup> and are evaluated against
+published measurements and experimental data. The following subsection presents the governing equations, principal
+variables and their units (Table I), and underlying assumptions.
 
-In a scanning electron microscope a focused beam of electrons (0.2–30 keV) enters the sample, scatters elastically
-off screened nuclei and loses energy to the electrons of the solid. A fraction η of the primaries leaves the sample
-again as backscattered electrons (BSE); low-energy secondary electrons (SE, < 50 eV) escape from the top few
-nanometres; characteristic X-rays are emitted from a micrometre-sized interaction volume. Image contrast,
-resolution and analytical accuracy all follow from these processes, from the probe formed by the electron optics
-and from the counting statistics of the detectors.<sup>1,2</sup> Choosing the operating conditions—detector, beam energy
-*E*₀, probe current *I*ₚ and dwell time τ—is therefore a physics problem, even though in practice it is solved by
-trial and error. SEM-Twin models each link of this chain (Secs. I B–I L) and uses the models to plan an acquisition
-and to predict the image or spectrum it will give. This section gives the governing equations, the variables with
-their units (Table I) and the assumptions (Sec. I N); Sec. I O maps each model to the MASC 534
-lectures.<sup>3</sup>
-
-**TABLE I.** Principal symbols, their meaning and units. Where a symbol has two meanings, the
-equations it appears in are given.
-
+### A. Physical background
+ 
+#### 1. Electron transport and energy loss
+ 
+The model simulates electron transport by tracking individual incident electrons as they change direction and lose
+energy while traveling through the specimen. Elastic scattering changes the electron's direction, while inelastic
+interactions progressively reduce its energy. Together, these processes determine electron penetration, energy
+deposition, and backscattering.<sup>4</sup> A screened Rutherford cross section with a relativistic correction
+describes elastic scattering:
+ 
+$$\sigma_{el} = 5.21\times10^{-21}\,\frac{Z^2}{E^2}\,\frac{4\pi}{a_s(1+a_s)}\left(\frac{E+511}{E+1024}\right)^2\ \text{cm}^2,\qquad a_s = 3.4\times10^{-3}\,\frac{Z^{0.67}}{E}. \tag{1}$$
+ 
+Here, $E$ is the electron energy in keV, $Z$ is the atomic number, and $a_s$ is the dimensionless screening parameter.
+The cross section represents an effective area associated with the probability of scattering and, based on
+Thomas–Fermi screening, $a_s$ approximately accounts for shielding of the nucleus by atomic electrons, which modifies
+the electric field experienced by the incident electron, particularly during small-angle scattering.
+ 
+The cross section and atomic number density determine the elastic mean free path. The model samples the distance to
+the next elastic event and the deflection angle using:
+ 
+$$\lambda_{mfp} = \Big(\sum_i N_i\,\sigma_{el,i}\Big)^{-1},\qquad N_i = \frac{N_A\,\rho\,w_i}{A_i},$$
+ 
+$$s = -\lambda_{mfp}\ln R_1,\qquad \cos\phi = 1 - \frac{2a_sR_2}{1+a_s-R_2}. \tag{2}$$
+ 
+Here, $N_A$ is Avogadro's constant, $\rho$ is the material density, and $w_i$ and $A_i$ are the mass fraction and molar
+mass of element $i$, respectively. With $\rho$ in g/cm³ and $A_i$ in g/mol, $N_i$ is expressed in cm⁻³, and
+$\lambda_{mfp}$ and $s$ are expressed in cm.
+ 
+The mean free path is the average distance between elastic scattering events. It decreases as the number density of
+scattering centers or the scattering cross section increases. The independent uniform random numbers
+$R_1, R_2 \in (0, 1)$ sample scattering distances and deflection angles from their respective probability
+distributions. Repeated sampling therefore produces a statistical distribution of electron trajectories.
+ 
+Along each step, the electron also transfers energy to the specimen through inelastic interactions. Their cumulative
+effect is represented by the Joy–Luo modified Bethe stopping power:<sup>5,6</sup>
+ 
+$$S(E) \equiv \left|\frac{dE}{ds}\right| = 78\,500\,\frac{\rho}{E}\sum_i \frac{w_i Z_i}{A_i}\ln\!\left[\frac{1.166\,(E + k_iJ_i)}{J_i}\right]\ \text{keV/cm},\qquad k_i = 0.731+0.0688\log_{10}Z_i. \tag{3}$$
+ 
+The mean ionization energy $J_i$ summarizes the electronic excitation response of element $i$ in the stopping-power
+calculation. It is estimated as<sup>7</sup>
+ 
+$$J_i = 9.76\,Z_i + 58.5\,Z_i^{-0.19}\ \text{eV}.$$
+ 
+Before evaluation of Eq. (3), $J_i$ is converted to keV so that it has the same units as $E$ and the logarithm has a
+dimensionless argument.
+ 
+The Joy–Luo modification improves the behavior of the classical Bethe expression at lower energies, although it
+remains approximate. After each step, the simulation updates the electron's position, direction, and energy.
+Electrons that leave the specimen through the entrance surface are recorded as backscattered electrons (BSEs).
+ 
+Tracking many incident electrons provides estimates of the interaction volume and the spatial distribution of
+deposited energy. The term *single-scattering Monte Carlo* refers to the explicit treatment of individual elastic
+scattering events; each electron can undergo many successive events along its trajectory.
+ 
+The simulated penetration is also compared with the Kanaya–Okayama range estimate:<sup>8</sup>
+ 
+$$R_{KO} = \frac{0.0276\,A\,E_0^{1.67}}{Z^{0.89}\,\rho}\ \ \mu\text{m},$$
+ 
+where $E_0$ is the incident energy in keV, $A$ is the molar mass in g/mol, and $\rho$ is the density in g/cm³. This
+expression provides an approximate penetration range; it does not directly represent image resolution or the depth of
+information for every detected signal.
+ 
+#### 2. Backscattered and secondary electrons
+ 
+Backscattered electrons are incident electrons that scatter sufficiently within the specimen to reverse direction and
+exit through the entrance surface. Their yield is commonly described by the backscattered-electron coefficient, which
+represents the fraction of incident electrons that are backscattered from the material:
+ 
+$$\eta = \frac{N_{BSE}}{N_{incident}}.$$
+ 
+The empirical BSE coefficient is represented by the Hunger–Küchler fit:<sup>9</sup>
+ 
+$$\eta = C_{HK}\,E_0^{m},\qquad m = 0.1382 - \frac{0.9211}{\sqrt{Z}},$$
+ 
+$$C_{HK} = 0.1904 - 0.2236\ln Z + 0.1292(\ln Z)^2 - 0.01491(\ln Z)^3. \tag{4}$$
+ 
+The incident energy $E_0$ is entered numerically in keV, following the convention of the empirical fit. For compounds,
+the model uses the mass-fraction-weighted approximation:
+ 
+$$\eta = \sum_i w_i\,\eta_i.$$
+ 
+Elements with higher atomic numbers generally scatter more electrons through large angles, making them more likely to
+escape back through the surface. Under comparable imaging conditions, higher-Z phases therefore tend to appear brighter
+in BSE images. This difference in brightness is known as atomic-number contrast, and this can be realized by the
+following equation:
+ 
+$$\eta_{compound} = \sum_i w_i\,\eta_i,\qquad \sum_i w_i = 1.$$
+ 
+Here, $w_i$ is the mass fraction of element $i$, and $\eta_i$ is its elemental BSE coefficient at the selected beam
+energy. Because the BSE coefficient generally increases with atomic number, differences in BSE intensity can reveal
+compositional variations.
+ 
+The secondary-electron (SE) yield follows a semi-empirical model based on Seiler:<sup>10</sup>
+ 
+$$\delta = \frac{1}{2}\,S(E)\,\frac{\ell_{esc}}{\varepsilon}\left(1 - e^{-R_{KO}/\ell_{esc}}\right)F_{tilt}(\theta)\,(1+\beta\eta). \tag{5}$$
+ 
+Here,
+ 
+$$\ell_{esc} = \frac{9\ \text{nm g cm}^{-3}}{\rho},\qquad \varepsilon = 30\ \text{eV},\qquad \beta = 2.$$
+ 
+The escape length $\ell_{esc}$ describes the characteristic distance over which SEs can reach the surface. The
+dimensionless factor $F_{tilt}(\theta)$ represents the tilt-dependent correction and introduces topographic contrast.
+The $\beta\eta$ term accounts for SE generation associated with the exit of BSEs and contributes to material contrast.
+For elemental specimens, the predicted SE yields are scaled to measured values.<sup>11</sup>
+ 
+All quantities in Eq. (5) are evaluated using compatible units. When $S(E)$ is expressed in keV/cm, $\ell_{esc}$ is
+converted to cm and $\varepsilon$ to 0.030 keV. The range and escape length in the exponential must also use the same
+length units.
+ 
+#### 3. Probe formation and counting statistics
+ 
+In practice, the electron beam cannot be focused to an infinitely small point. Instead, the beam size at the
+specimen, referred to as the probe diameter, is limited by the characteristics of the electron source, diffraction,
+and lens aberrations. Our developed model, SEMulator, combines these effects to estimate the minimum probe diameter
+achievable at a specified accelerating voltage and beam current. The model defines $d_p$ as the probe diameter
+containing 50% of the total probe current, also called FW50, which sums the source, diffraction, spherical, and
+chromatic aberration terms after Barth and Kruit:<sup>12,13</sup>
+ 
+$$d_p = \sqrt{\Big[d_I^{1.3} + \big(d_A^4 + d_S^4\big)^{1.3/4}\Big]^{2/1.3} + d_C^2}, \tag{6}$$
+ 
+where
+ 
+$$d_I = \frac{1}{\alpha_p}\sqrt{\frac{4I_p}{\pi^2B_rV}},\qquad d_A = \frac{0.54\,\lambda_e}{\alpha_p},\qquad d_S = 0.18\,C_s\,\alpha_p^3,\qquad d_C = 0.34\,C_c\,\frac{\Delta E}{eV}\,\alpha_p.$$
+ 
+These four terms represent different mechanisms that broaden the electron probe. Because each mechanism produces a
+different intensity distribution, their contributions are combined using this approximation rather than by directly
+adding the individual diameters. This provides a more realistic estimate of the resulting probe size.
+ 
+The source-size contribution, $d_I$, describes the limitation imposed by the finite brightness of the electron source.
+It depends on the probe current $I_p$, the reduced source brightness $B_r$, the accelerating voltage $V$, and the
+convergence semi-angle $\alpha_p$. The convergence semi-angle is the half-angle of the electron beam cone as it
+approaches the specimen. At a fixed voltage and convergence angle, increasing the probe current increases this
+contribution to the probe diameter.
+ 
+The diffraction contribution, $d_A$, describes broadening caused by diffraction at the aperture. Even with an ideal
+lens system, diffraction prevents the beam from being focused to a perfect point. This contribution depends on the
+electron wavelength $\lambda_e$ and decreases as the convergence semi-angle increases. Here, $\lambda_e$ denotes the
+electron wavelength, while $\lambda_{mfp}$, introduced earlier, denotes the elastic mean free path.
+ 
+The spherical-aberration contribution, $d_S$, arises because electrons traveling farther from the optical axis are
+focused at a different position from those traveling close to the axis. This contribution depends on the
+spherical-aberration coefficient $C_s$ and increases with the cube of the convergence semi-angle. Increasing
+$\alpha_p$ therefore reduces diffraction broadening while increasing spherical-aberration broadening.
+ 
+The chromatic-aberration contribution, $d_C$, arises because electrons with different energies are focused at
+slightly different positions. It depends on the chromatic-aberration coefficient $C_c$, the convergence semi-angle,
+and the energy spread $\Delta E$ relative to the beam energy $eV$. For the coefficient of 0.34 used here, $\Delta E$ is
+expressed as the full width at half maximum (FWHM) of the energy distribution. This contribution increases as either
+the relative energy spread or the convergence semi-angle increases.
+ 
+To determine the minimum probe diameter, the model varies $\alpha_p$ and identifies the minimum of the combined
+expression. This optimization balances the decreasing source-size and diffraction contributions against the
+increasing spherical- and chromatic-aberration contributions. All diameter contributions are converted to a common
+length unit before combination. The ratio $\Delta E/(eV)$ is dimensionless and can be evaluated numerically using
+$\Delta E$ in electronvolts and $V$ in volts.
+ 
+A feature with image contrast
+ 
+$$C_{img} = \frac{|S_2 - S_1|}{S_{max}}$$
+ 
+is considered detectable when it satisfies the adopted Rose criterion:<sup>14</sup>
+ 
+$$C_{img}\sqrt{N} \ge 5,$$
+ 
+where $S_1$ and $S_2$ are the compared signal levels, $S_{max}$ is the normalization signal, and $N$ is the number of
+detected electrons contributing to the measurement over the feature area.
+ 
+A solid-state BSE detector produces a response that depends on the energy deposited by each electron above a
+threshold, with an additional contribution from amplifier noise.<sup>15</sup> The model expresses this response as an
+effective number of detected electrons:
+ 
+$$n_{eff} = N\,\frac{E_{dep}^2}{E_{dep}^2 + K\,I_{ref}/I_p},\qquad E_{dep} = 0.69\,E_0 - E_{th}. \tag{7}$$
+ 
+The factor $0.69E_0$ represents the mean BSE energy estimated from the Monte Carlo simulations. The threshold energy
+$E_{th}$ and noise parameter $K$ are fitted for each instrument (Sec. III C), and $I_{ref}$ is a reference current.
+Both currents use the same units. When energies are expressed in keV, $K$ has units of keV². The effective count
+$n_{eff}$ accounts for the reduction in statistical information caused by detector noise and is used in the planner's
+signal-to-noise and contrast-to-noise calculations.
+ 
+Together, these models explain the balance between sharpness and noise: a smaller probe helps preserve fine detail,
+while enough effective counts allow that detail to be seen clearly.
+ 
+#### 4. X-ray generation and EDS
+ 
+Characteristic X-rays are generated when an incident electron ejects an electron from an inner atomic shell. An
+electron from a higher energy level can fill the vacancy, releasing the energy difference as an X-ray photon. These
+photon energies are specific to each element, allowing EDS to identify the elements in the specimen.
+ 
+The developed model estimates the probability of K-shell ionizations that are tallied along each electron trajectory
+using the cross section<sup>16</sup>
+ 
+$$Q_K = 6.51\times10^{-20}\,\frac{n_s\,b_s\ln U}{U\,E_c^2}\ \text{cm}^2,$$
+ 
+where $U = E/E_c$ is the overvoltage ratio, $E_c$ is the K-shell ionization energy, $n_s = 2$, and $b_s = 0.35$. Both
+$E$ and $E_c$ are expressed in keV, consistent with the prefactor's units of cm² keV². Here the parameter $n_s = 2$
+represents the two K-shell electrons, while $b_s = 0.35$ is the model's chosen coefficient. The overvoltage $U$
+describes how far the electron energy lies above the excitation threshold. For $U \le 1$, K-shell ionization is set to
+zero.
+ 
+Now, not every vacancy generates an X-ray photon; some may relax by emitting an Auger electron instead. The model
+accounts for this using the approximate fluorescence yield. The adopted fluorescence-yield approximation
+is<sup>17</sup>
+ 
+$$\omega_K \approx \frac{Z^4}{Z^4 + 10^6}.$$
+ 
+The above expression represents the probability that a K-shell vacancy relaxes through X-ray emission. It generally
+increases with atomic number, so a larger fraction of K-shell vacancies produces X-rays in heavier elements.
+ 
+The geometrical X-ray count-rate estimate and the Currie detection limit<sup>18</sup> are
+ 
+$$R_X = \frac{I_p}{e}\,N_x\,\frac{\Omega}{4\pi},\qquad c_L = \frac{3.29\sqrt{B}}{R_{100}\,t_{live}}. \tag{8}$$
+ 
+Here, $N_x$ is the number of generated photons per incident electron, $\Omega$ is the detector solid angle, $B$ is the
+number of continuum counts within the peak window during live time $t_{live}$, and $R_{100}$ is the pure-element count
+rate. With $I_p$ in amperes and $t_{live}$ in seconds, the count rates are expressed in s⁻¹.
+ 
+Thus, the model uses the generated X-ray yield to estimate the count rate ($R_X$) reaching the detector. In Eq. (8),
+$I_p/e$ gives the number of incident electrons per second, $N_x$ is the number of photons generated per incident
+electron, and $\Omega/(4\pi)$ describes the fraction collected by the detector. According to the equation, increasing
+the probe current or the detector solid angle increases the expected count rate. But this expression assumes isotropic
+emission; hence one should account for X-ray absorption and detector efficiency separately. Furthermore, the model
+reports the Currie detection limit ($c_L$), which provides its user with an estimate of the lowest elemental
+concentration that can be distinguished from fluctuations in the spectral background. In the Currie expression of
+Eq. (8), $B$ is the background count within the peak window during live time $t_{live}$, and $R_{100}$ is the
+pure-element count rate measured under the same conditions. A stronger elemental signal makes lower concentrations
+detectable, while a larger background makes them harder to distinguish. For a steady background rate, collecting data
+for longer lowers the detection limit approximately as $1/\sqrt{t}$. The factor 3.29 reflects the statistical
+assumptions used in this approximation.
+ 
+The count-rate expression assumes isotropic emission and includes the geometrical collection fraction. Measured
+soft-line efficiency corrections are applied separately. The detection limit $c_L$ is obtained as a concentration
+fraction and is multiplied by 100 when reported as a percentage on the corresponding concentration basis.
+ 
+The planner adopts an overvoltage criterion of $U \ge 2$ for the lines included in the analysis. This operating
+criterion is distinct from the physical ionization threshold at $U = 1$.
+ 
+#### 5. Variables, units, and assumptions
+ 
+**Table I** lists the principal symbols and units. Distinct notation separates the scattering parameter $a_s$ from the
+probe convergence semi-angle $\alpha_p$, and the elastic mean free path $\lambda_{mfp}$ from the electron wavelength
+$\lambda_e$. Film thickness, pixel dwell time, and EDS live time are denoted by $t_f$, $\tau$, and $t_{live}$,
+respectively.
+ 
+**TABLE I.** Principal symbols and units.
+ 
 | Symbol | Meaning | Units |
 |---|---|---|
-| $E,\ E_0$ | electron energy; beam (incident) energy | keV |
-| $Z_i,\ A_i,\ w_i$ | atomic number; atomic weight; mass fraction of element *i* | –; g/mol; – |
-| $\rho,\ N_i$ | density; atom density $N_A\rho w_i/A_i$ | g/cm³; cm⁻³ |
-| $J_i$ | mean ionization energy | keV |
-| $\sigma_E$ | elastic (screened-Rutherford) cross section | cm² |
-| $\alpha$ | screening parameter [Eqs. (1)–(3)]; probe convergence semi-angle [Eqs. (13), (34)] | –; rad |
-| $\lambda$ | elastic mean free path [Eq. (2)]; electron wavelength [Eq. (13)] | cm; m |
-| $\lambda_{esc}$ | SE escape length | nm |
-| $E_c,\ U$ | critical (edge) ionization energy; overvoltage $E/E_c$ | keV; – |
-| $\eta,\ \delta$ | BSE coefficient; SE yield (per incident electron) | – |
-| $R_{KO},\ R_x$ | Kanaya–Okayama electron range; X-ray generation range | µm |
-| $d_p$ | probe diameter containing 50 % of the current (FW50) | nm |
-| $I_p$ | probe current | A (pA–nA) |
-| $\tau,\ t_f$ | pixel dwell time; frame time | s |
-| $C$ | contrast $\lvert S_2-S_1\rvert/S_{max}$ | – |
-| $N,\ n_{eff}$ | detected electrons over a feature; effective detected electrons per pixel | – |
-| $t,\ x$ | film thickness; Ni atom fraction of a Ni–Al phase | nm; – |
-| $k$ | k-ratio $I_{sample}/I_{standard}$ | – |
-| $\Omega$ | detector solid angle | sr |
-| $c_L$ | detection limit (mass fraction) | wt % |
-
-### B. Electron transport (Monte Carlo engine, `semtwin/montecarlo.py`)
-
-A primary electron of energy *E* (keV) travels a random distance between elastic events, is
-deflected, and loses energy continuously along the path.<sup>4</sup>
-
-**Elastic cross section** (screened Rutherford, relativistically corrected) for element *Z*:
-
-$$\sigma_E = 5.21\times10^{-21}\,\frac{Z^2}{E^2}\,\frac{4\pi}{\alpha(1+\alpha)}\left(\frac{E+511}{E+1024}\right)^2\ \text{cm}^2,\qquad \alpha = 3.4\times10^{-3}\,\frac{Z^{0.67}}{E} \tag{1}$$
-
-*Where α comes from (MASC 534 Lec 10).* The Thomas–Fermi (Yukawa) potential $V(r)=-(Ze^2/r)\,e^{-\mu r}$ with
-$\mu=Z^{1/3}/a_0$ has the Fourier transform $f(q)\propto 1/(q^2+\mu^2)$, so
-$d\sigma/d\Omega\propto 1/(q^2+\mu^2)^2$. With $q=2k\sin(\theta/2)$ this is
-$1/(\sin^2(\theta/2)+\alpha)^2$ with $\alpha=(\mu/2k)^2=Z^{2/3}R_y/(4E) = 3.40\times10^{-3}Z^{2/3}/E$ [keV] —
-Joy's screening parameter to within 1.4 % (unit-tested). The high-*q* limit is the bare Rutherford
-$Z^2/q^4$ law that gives Z-contrast; the low-*q* limit is weakly Z-dependent (Lec 10).
-
-**Mean free path and step length** (Beer–Lambert, Lec 7: $P(x)=1-e^{-x/\lambda}$, $\lambda = 1/N\sigma$) in a material
-with atom densities $N_i = N_A\rho w_i/A_i$:
-
-$$\lambda = \Big(\sum_i N_i\sigma_i\Big)^{-1},\qquad s = -\lambda\ln R,\quad R\in(0,1] \tag{2}$$
-
-**Scattering angle** (the element struck is chosen with probability $N_i\sigma_i/\sum N_j\sigma_j$):
-
-$$\cos\phi = 1 - \frac{2\alpha R}{1+\alpha-R},\qquad \psi = 2\pi R' \tag{3}$$
-
-**Energy loss** (Joy–Luo modified Bethe law;<sup>5</sup> used for each step, $\Delta E = s\,|dE/ds|$):
-
-$$\left|\frac{dE}{ds}\right| = 78500\,\frac{\rho}{E}\sum_i \frac{w_i Z_i}{A_i}\ln\!\left[\frac{1.166\,(E + k_iJ_i)}{J_i}\right]\ \text{keV/cm},\quad k_i = 0.731+0.0688\log_{10}Z_i \tag{4}$$
-
-with mean ionization energy $J = (9.76Z + 58.5Z^{-0.19})$ eV.<sup>6</sup> The classical Bethe form<sup>7</sup>
-($k = 0$) is kept as a switchable alternative for model-form uncertainty; it fails when $E \lesssim J$.
-
-**Geometry:** laterally infinite layers stacked in *z*; at an interface the step is truncated
-(valid because the free path is memoryless). Electrons leaving through *z* = 0 are BSEs; those leaving
-a finite bottom surface are transmitted; tracking stops below $E_{min} = \min(0.5, 0.1E_0)$ keV.
-
-**X-ray generation (EDS extension):** K-shell ionizations per unit path<sup>8</sup>
-
-$$Q_K = 6.51\times10^{-20}\,\frac{n_s b_s \ln U}{U E_c^2}\ \text{cm}^2,\quad n_s=2,\ b_s=0.35,\ U = E/E_c \tag{5}$$
-
-are tallied versus depth (φ(z)) and multiplied by the fluorescence yield $\omega_K\approx Z^4/(Z^4+10^6)$.<sup>9</sup>
-The k-ratio $k = I_\text{sample}/I_\text{pure standard}$ is formed from generated intensities.
-
-### C. Closed-form models (`semtwin/analytical.py`) used for validation and fast estimates
-
-**Kanaya–Okayama range**:<sup>10</sup> $R_{KO} = 0.0276\,A\,E_0^{1.67}/(Z^{0.89}\rho)$ µm  (6)
-
-**BSE coefficient**, Reuter fit to Heinrich's data:<sup>11</sup> $\eta = -0.0254 + 0.016Z - 1.86\times10^{-4}Z^2 + 8.3\times10^{-7}Z^3$  (7)
-
-**Energy-dependent BSE coefficient**, Hunger–Küchler:<sup>12</sup>
-$\eta = E_0^{m}C$, $m = 0.1382 - 0.9211/\sqrt{Z}$, $C = 0.1904 - 0.2236\ln Z + 0.1292\ln^2Z - 0.01491\ln^3Z$  (8).
-Compounds: $\eta = \sum_i w_i\eta_i$ (Castaing's rule).
-
-**Tilt dependence**:<sup>13</sup> $\eta(\theta) = (1+\cos\theta)^{-p}$, $p = 9/\sqrt{Z}$  (9) — basis of BSE topographic contrast.
-
-**SE yield** (semi-empirical, after Seiler;<sup>14</sup> MASC 534 Lec 14–15):
-$\delta = \tfrac12\,|dE/ds|\,\lambda_{esc}\,\varepsilon^{-1}\,\big(1-e^{-R/\lambda_{esc}}\big)\,
-e^{(t/\lambda)(1-\cos\theta)}\,(1+\beta\eta)$  (10),
-with escape length $\lambda_{esc}= \lambda_\rho/\rho$ ($\lambda_\rho$ = 9 nm·g cm⁻³ → 0.5 nm Au, 1 nm Cu, 4 nm SiO₂,
-7.6 nm PMMA; Lec 14 ranges: metals 0.5–1 nm, insulators 0.5–20 nm), $\varepsilon$ = 30 eV, β = 2 (Lec 14: 2–3),
-*R* = Kanaya–Okayama range, *t/λ* = 1.
-**Calibration to measured yields** (`analytical.se_calibration_factor`). With λ = 9/ρ alone, light low-density
-solids out-yield heavy metals (carbon δ = 0.56 vs gold 0.38 at 5 kV), the reverse of measurement, so Au particles
-on carbon came out darker than the film in SE. δ_SE1 is therefore scaled by a factor k(Z, E₀): the smooth trend
-in Z of δ_measured/δ_model over the elements in Table 1 of Lin and Joy<sup>15</sup> (δ_m and
-E_m fitted to the Joy database,<sup>16</sup> universal law of Eq. (11);
-alkali and alkaline-earth metals, whose surfaces oxidise, are left out of the fit). A compound gets the
-atom-fraction mean of k. The trend is smooth in Z rather than per element, because one element's tabulated yields
-scatter by 25–50 % between laboratories and per-element factors would invent SE contrast between neighbours
-such as Ni and Fe. Calibrated metals, Si, C and carbides now give δ_m ≈ 1.1 at E_m ≈ 0.35–0.5 keV, with Au above
-C at all E₀ (5 kV: Au 0.32, C 0.24; Lin–Joy curves 0.35, 0.25). Oxides, nitrides and polymers (O, N, H are not
-tabulated) keep the uncalibrated model, which reproduces their E₂ crossovers. Metals missing from the table (Co, Mn,
-…) get the same smooth trend; left uncalibrated, Co came out 2× brighter in SE than Ni and the planner invented a
-42 % SE contrast between these neighbours. For the same reason the planner
-does not recommend SE *material* contrast below 5 % (`SE_MATERIAL_C_MIN`): that is inside the model's uncertainty.
-
-$$\frac{\delta}{\delta_m}=1.28\,x^{-0.67}\Big[1-\exp\!\big(-1.614\,x^{1.67}\big)\Big],\qquad x=\frac{E_0}{E_m} \tag{11}$$
-
-* $(1-e^{-R/\lambda})$: at high E₀ only SEs made within λ of the surface escape (δ ∝ S·λ); at low E₀ the whole
-  range lies inside the escape layer (δ ∝ E₀/ε → 0). This produces the δ(E₀) maximum of Lec 14:
-  δ_m ≈ 1–1.6 at E_m ≈ 450 eV for metals, crossovers E₁ ≈ 0.1 keV and E₂ ≈ 2.5–3.3 keV.
-* $e^{(t/\lambda)(1-\cos\theta)}$: the tilt law derived in Lec 15 (SEs generated at depth *t* escape with probability
-  $e^{-t\cos\theta/\lambda}$). Reimer's sec θ law<sup>2</sup> is its large-path limit and diverges at grazing incidence.
-* Because $|dE/ds|\propto\rho$, $\delta_{SE1}$ is nearly *Z*-independent; material SE contrast comes from the
-  SE2 term $\beta\eta$ and topographic contrast from the tilt law.
-
-**X-ray range** (Anderson–Hasler<sup>17</sup>): $R_x = 0.064\,(E_0^{1.68}-E_c^{1.68})/\rho$ µm  (12)
-
-### D. Probe formation (`semtwin/optics.py`)
-
-FW50 probe size after Barth & Kruit,<sup>18</sup> in the form of Hagen & Kruit:<sup>19</sup>
-
-$$d_I=\frac{1}{\alpha}\sqrt{\frac{4I_p}{\pi^2B_rV}},\quad d_A=\frac{0.54\lambda}{\alpha},\quad d_S=0.18C_s\alpha^3,\quad d_C=0.34\,C_c\frac{\Delta E}{eV}\alpha,\qquad d_p=\sqrt{\Big[d_I^{1.3}+\big(d_A^4+d_S^4\big)^{1.3/4}\Big]^{2/1.3}+d_C^2} \tag{13}$$
-
-minimized over the convergence semi-angle α. This replaces the quadrature sum of Goldstein,<sup>1</sup> which overestimates the
-probe. **Calibration to real instruments:** effective $C_s$, $C_c$ (and the Schottky reduced brightness ≈ 10⁸ A m⁻² sr⁻¹ V⁻¹<sup>20</sup>)
-are chosen so that the model reproduces vendor datasheets:
-
-**TABLE II.** Effective aberration coefficients that make the FW50 probe model, Eq. (13), reproduce vendor resolution
-specifications.
-
-| Source | Instrument datasheet | Model | Effective $C_s$ / $C_c$ |
-|---|---|---|---|
-| Schottky FEG | Thermo Fisher Apreo 2:<sup>21</sup> 1.9 nm at 15 kV / 6.4 nA; 1.2 nm at 1 kV | 1.91 nm; 1.24 nm | 0.18 / 0.10 mm |
-| Tungsten | FEI Inspect S50/S60:<sup>22</sup> 3.0 nm at 30 kV; 8.0 nm at 3 kV (spec current assumed ≈ 5 pA) | 3.00 nm; 8.01 nm | 1.12 / 1.00 mm |
-
-The Schottky values are *effective* (they absorb the immersion-lens design and the vendor's edge-resolution convention).
-Real currents: recommended currents and dwell times are restricted to an instrument ladder (6.3 pA … 13 nA, as in Apreo 2
-application notes;<sup>21</sup> dwell 0.1–30 µs); the manual inputs in tab ② offer the same steps (0.2–30 kV).
-
-### E. Signal statistics (`semtwin/detection.py`)
-
-**Rose criterion**:<sup>23</sup> a feature of contrast $C = |S_2-S_1|/S_{max}$ is visible when
-$C\sqrt{N} \ge 5$, where *N* is the number of detected electrons collected over the **feature's area** (Rose's own
-definition; with 4 pixels across a feature, $N = 4\pi\,n_{pixel}$)  (14).
-With signal yield × collection efficiency ε, the required probe current for $N_{pix}$ pixels in frame
-time $t_f$ is $I_{th} = (25/\varepsilon C^2)\,e\,N_{pix}/t_f$  (15), which reproduces the textbook
-$I_{th} = 4\times10^{-12}/(\varepsilon C^2 t_f)$ A for $10^6$ pixels<sup>1</sup> (unit-tested).
-
-### F. Planner and image formation (`semtwin/planner.py`, `semtwin/imaging.py`)
-
-* **Edge sharpness** $d_{eff}$: the 20–80 % width of a phase (or topographic) edge in the image, from the probe
-  (Gaussian, $d_{50}$ ≈ FWHM) convolved with the signal's own spread  (16). For BSE material contrast the spread is
-  the blur that reproduces the Monte Carlo feature retention: $r_{50}=D_{50}/2$, with $D_{50}$ the feature size that
-  keeps 50 % of the bulk contrast. For SE it is the ~1 nm SE1 escape, with the SE2 halo added in proportion to its
-  share of the contrast; when SE1 and SE2 contrasts have opposite signs the eye sees the sharp SE1 step. The planner
-  value agrees with edges measured on the simulated images to ~15 % (`imaging.measure_edge_width`). An earlier
-  definition, $\sqrt{d_p^2+(2r_{50})^2}$ with the median exit radius of *all* BSEs, described the faint halo rather
-  than the edge: it reported 801 nm for a TiC/Si image whose 100 nm inclusions are plainly sharp. It now reports
-  15 nm at 10 kV.
-* **Feature contrast from an explicit Monte Carlo of the feature.** The beam lands on a *D* × *D* cylinder of the
-  feature phase set flush into the matrix (CASINO-type shape geometry<sup>24</sup>); the retained share of the bulk contrast is
-  $g=(\eta_{on}-\eta_m)/(\eta_f-\eta_m)$, capped at 1, and $C_{feat}=C_{bulk}\,g\,P$ with
-  $P = 1-2^{-(D/d_p)^2}$ the share of the probe inside the feature  (17). For phase pairs with $|\Delta\eta|<0.06$ the
-  geometric retention is measured with a surrogate element ~12 *Z* away so that MC noise does not dominate. This
-  replaces an earlier exit-radius rule, $f=P(r_{exit}<D/2)$, which under-estimated small-feature contrast by 10–100×
-  (Table XII) and made ordinary settings (e.g. 15 kV, 0.8 nA) look useless. SE material contrast includes SE2 dilution:
-  only the SE1 part is local; the SE2 part ($\beta\eta\,\delta_1$, Lec 16) keeps the fraction *g*. The two parts are
-  added **with their signs**: a light phase emits more SE1, a heavy one backscatters more and so makes more SE2, and
-  they partly cancel (Al vs Cu). Adding their magnitudes, as an earlier version did, over-stated SE Z-contrast up to
-  ~70× against the simulated images and could make a chamber SE detector look best for phase contrast.
-* **Current and dwell: aim for a clean image.** $C\sqrt{N}\ge5$ over the feature only means *detectable*; with ~13
-  pixels per feature it is a per-pixel CNR of ~1.4, and $C\sqrt{N}=10$ still only ~2.8, which looks grainy. The planner
-  therefore targets a **clean** image judged pixel by pixel: pixel SNR $\sqrt{n_{eff}}\ge20$ (noise ≤ 5 %) and every
-  phase ≥ 8 noise σ from the matrix in a single pixel, $C\sqrt{n_{eff}}\ge8$ (5 is the per-pixel Rose limit, which still
-  looks grainy on screen), with $n_{eff}$ the detected electrons per
-  pixel × detector DQE × the noise reduction of the detector's scan filter ($(1+a)/(1-a)$, $a=e^{-1/\tau}$; ~3.3×
-  for the ETD, whose amplifier averages ~3 samples along the line). Planner and simulated images then agree on pixel
-  SNR to ~10 % for every detector. Like an operator it starts at a 1 µs scan and takes the *lowest* ladder current that gets there
-  with the probe ≤ feature, slowing to 3, 10, 30 µs only when needed. If the current cap, the probe or the frame-time
-  limit stops it, it recommends drift-corrected **frame integration** (≤ 16 frames, ≤ 5 min), and only if that fails
-  falls back to $C\sqrt{N}\ge10$, then Rose. Settings that are clean in one frame are preferred over the others.
-  Caps: 1.6 nA for SE, 6.4 nA for BSE (13 nA if $C_{bulk}<3\,\%$), 0.1 nA for insulating or beam-sensitive samples.
-* **Resolution.** A feature of size *D* is resolvable when the probe FW50 (the quantity behind the vendor's
-  resolution figure) is no larger than *D*; the share of the probe inside it, *P* [Eq. (17)], still scales its contrast.
-  Pixels are *D*/4, but never finer than Nyquist sampling of the probe, $d_p/2$. An earlier rule, probe ≤ *D*/2, asked
-  for 0.5 nm probes for 1 nm features, which this column reaches only at ≥ 10 kV, and sent high-resolution plans to a
-  12 kV chamber ETD.
-* **High-resolution mode** (FEG, topography goal or a single material, *D* ≤ 10 nm). Resolution comes first, as at
-  ×100–200 k: the in-lens SE detector (T2/TLD), 3 kV (2 kV for surface detail), a slow scan (30 µs first) and the
-  *lowest* current whose image reaches pixel SNR ≥ 30, which keeps the probe smallest. For a NiCr cross-section with
-  1 nm detail the planner now gives **TLD, 3 kV, 25 pA, 30 µs, 0.73 nm probe**, the settings used on the CNI Helios G4
-  (3 kV, 25 pA, 30 µs, 0.67 nm pixels, ×200 k). Nanometre detail is judged by edges, grain boundaries and particles,
-  which have far more contrast than the nominal 6 % slope contrast, so these plans are accepted on probe size and pixel
-  SNR; the Rose number of a weak 1 nm feature (C·√N ≈ 4) is reported as a warning, with frame integration as the remedy.
-* **Choice among working settings.** Composition: the kV closest to 15 kV that keeps ≥ 85 % of the best feature
-  contrast (reference taken ≥ 4 kV, where η is from the validated mixing rule). Topography: closest to 5 kV on a FEG
-  (2 kV for near-surface detail) and to **10 kV on tungsten/LaB₆ columns, following the measured optimum of
-  Bielicka et al.<sup>25</sup>** (Sec. III E).
-* **When nothing works**: SE detectors are tried for tiny composition features, then a smaller frame, and finally the
-  planner **reports the smallest feature that can be imaged** and plans for it. On a Schottky FEG this is a few
-  nanometres or less, as expected for high-resolution SEM (typically 1–10 nm): 1 nm for topography (high-resolution
-  mode below), 2 nm for Cu in Al, ≈ 4.5 nm for Ni/Fe phases (not 2 nm); on a tungsten column ≈ 45 nm for Co/Ni phases. Enlarging the feature only
-  helps when the probe or the interaction volume is the limit: because the pixel is always ¼ of the feature, the
-  electrons per feature do not grow with its size. So when even the full bulk contrast (*g* = 1, feature ≫ probe)
-  cannot reach $C\sqrt{N}\ge5$ within the current, dwell and frame limits, the planner reports a *contrast* limit
-  and suggests another detector, goal or EDS/EBSD, instead of a micrometre-sized "smallest feature". An earlier
-  version kept enlarging the feature in that case, and for a single material with a composition goal (no second phase,
-  *C* = 0) it reported a smallest feature of 5.8 µm. A single material now gets a topography plan with a note that it
-  has no phase contrast.
-* Results are cached on disk (`semtwin/data/mc_cache.json`, fixed-seed MC, shipped pre-filled), so plans are instant.
-- **Robustness check** (`examples/planner_sweep.py`): 16 cases (single materials, metal pairs, carbides, oxides,
-  low-ΔZ Cu/Zn, Ni/Cr/Fe, nanoparticles; 20 nm – 2 µm). Every recommendation lies inside the instrument range
-  (0.5–30 kV, 6.3 pA – 13 nA, 0.1–30 µs) and no typical manual setting gives a higher $C\sqrt{N}$ at equal dwell and
-  probe size.
-* Images: phase/height phantom → η(θ) or δ(θ) per pixel → blurred by probe ⊗ BSE spread →
-  Poisson counts with mean $I_p\tau\,\varepsilon\,S/e$.
-
-### G. Thin-film inverse problem (`semtwin/thinfilm.py`)
-
-For a Ni$_x$Al$_{1-x}$ film of thickness *t* on Si, the forward model $\eta(t,x,E_0)$ and
-$k_{el}(t,x,E_0)$ is a 13 × 5 × 7 MC grid (3000 electrons per node) interpolated with monotone
-cubic (PCHIP) splines. Given measurements for two phases sharing *t*:
-
-$$p(t,x_A,x_B\,|\,\text{data}) \propto \exp\!\Big[-\tfrac12\sum_{\text{phases}}\sum_{E_0}\Big(\tfrac{(\eta^{obs}-\eta^{mod})^2}{\sigma_\eta^2} + \sum_{el}\tfrac{(k^{obs}-k^{mod})^2}{\sigma_k^2}\Big)\Big] \tag{18}$$
-
-with flat priors; $\sigma^2$ = measurement² + forward-model² (forward-model error measured off-grid:
-0.007 in η, 3 % + 0.003 in *k*). We report posterior means and 68 % credible intervals.
-
-### H. Uncertainty budget (`semtwin/uncertainty.py`)
-
-$$\sigma_{tot}^2 = \underbrace{\eta(1-\eta)/N}_{\text{statistical}} + \sum_{p\in\{J,\rho,\alpha\}}\sigma_p^2 + \sigma_{model}^2 \tag{19}$$
-
-Input terms from ±10 % *J*, ±5 % ρ, ±20 % screening α (central differences, common random numbers);
-model-form term = largest change on swapping Joy–Luo→Bethe stopping or Berger–Seltzer→Bloch *J*.
-
-### I. Column-component models (`semtwin/components.py`, tab ①)
-
-**TABLE III.** Physics model implemented for each SEM column component in tab ① and the check it passes in the unit tests.
-
-| Component | Model implemented | Check (unit-tested) |
-|---|---|---|
-| Electron gun | Richardson–Dushman<sup>26</sup> $J=\lambda_RA_0T^2e^{-W/kT}$; Schottky lowering $\sqrt{e^3F/4\pi\varepsilon_0}$; Fowler–Nordheim;<sup>27</sup> Langmuir brightness<sup>28</sup> $J(1+eV/kT)/\pi$ | W, 2700 K → 1.75 A/cm² |
-| Anode | relativistic γ, v/c, $V^*$, λ | λ(20 kV) = 8.59 pm |
-| Condensers / objective | Glaser bell field,<sup>29,30</sup> exact $f=a/\sin(\pi/\omega)$ vs weak-lens $1/f\propto(NI)^2/V^*$; Larmor rotation; thin-lens ray trace; brightness-conserving current | ∫B dz = μ₀NI; weak → exact as k² → 0 |
-| Aperture | α = r/D, $I=\tfrac{\pi^2}{4}Bd^2\alpha^2$, depth of field δ/α | – |
-| Stigmator | two-fold astigmatism vector minus quadrupole correction; geometric line foci: spot diameters $2\alpha|z\pm\Delta F/2|$, circle of least confusion $\alpha\Delta F$<sup>2,31–33</sup> | focus slider shows the 90° flip of the smear |
-| Scan coils | $\sin\theta=e(Bl)/p$, magnification, Nyquist sampling | – |
-| ETD | Chung–Everhart SE spectrum<sup>34</sup> $E/(E+\phi)^4$; scintillator → PMT chain, DQE | analytic CDF vs numeric |
-| In-lens | SE1 (probe) vs SE2 (MC BSE exit distribution) radial signal | – |
-| BSE diode | MC BSE spectrum, (E−E_dead)/3.6 eV pairs, Lambertian solid angle | cos-law integrates to 1 |
-| Vacuum | gas mean free path, electron scattering $m=\sigma pL/kT$, skirt radius<sup>35</sup> | m ∝ p |
-
-The SEM schematic in tab ① is an original drawing generated by `app/assets/make_sem_schematic.py`. `components.py` also contains EDS (Moseley-law line energies<sup>36</sup>), EBSD, FIB, gas-injection<sup>37</sup> and drift models (unit-tested) that are not shown in tab ①.
-
-### J. Experiment-setup checks (`semtwin/sample_setup.py`, tab ②)
-
-* **Charging.** Total yield $\sigma(E_0)=\delta(E_0)+\eta(E_0)$ from Eqs. (8), (10); the upper crossover $E_2$
-  ($\sigma = 1$) is the beam energy of charge balance, and the net charging current is $I_p(1-\sigma)$  (20)–(21).
-  The model gives $E_2\approx3$ keV for SiO₂, Al₂O₃ and PMMA (measured SiO₂: ~2–4 keV) — a starting point only.
-* **Coating.** MC of coating/sample stacks gives η with and without coating and the beam energy deposited in the
-  coating (per-layer tally). Sheet resistance $R_s=\rho_f/t$, $\rho_f=\rho_b(1+3\ell/8t)$ (Fuchs–Sondheimer,
-  thick-film limit<sup>38,39</sup>)  (22); continuity thresholds are typical literature values. Example (10 kV): 10 nm Au raises η(Al)
-  from 0.16 to 0.28 and reduces Al/Cu BSE contrast by ~45 %; 15 nm C changes η by < 3 %.
-* **Magnetic samples.** Deflection by a stray field $\Delta x = eBL^2/2p$  (23); immersion-mode detectors excluded.
-* **Beam heating & dose.** Castaing:<sup>40</sup> $\Delta T = 4.8E_0I/(\kappa d)$ [kV, µA, W cm⁻¹K⁻¹, µm] with *d* = max(probe,
-  electron range)  (24); dose per frame $I\tau/(e\,a_{pix}^2)$  (25). These functions remain in `semtwin/sample_setup.py`, but tab ② no
-  longer shows a heating/dose panel (kept short for users); a beam-sensitive or non-vacuum-stable sample still gets a
-  warning.
-* **EDS.** Minimum E₀ for overvoltage U ≥ 2 on every line; X-ray range from Eq. (12). With an EDS goal the planner only
-  considers E₀ above this minimum.
-
-### K. Detectors and the EDS planner (`semtwin/detection.py`, `semtwin/eds_plan.py`)
-
-**TABLE IV.** Detectors represented in the planner, the signal each collects, where it sits, common vendor names, and its use.
-
-| Detector | Signal | Where | Typical names | Used for |
-|---|---|---|---|---|
-| Everhart–Thornley (ETD)<sup>41</sup> | SE1+SE2+SE3 | chamber | Thermo ETD, Zeiss SE2, JEOL LED | topography at medium/high kV |
-| In-lens SE (**T2**-type) | SE1-rich | in-lens | Thermo T2/TLD, Zeiss InLens | high-resolution topography, 0.5–5 kV |
-| In-column SE (**T3**-type) | slowest SEs (< ~2 eV, ≈23 % of the spectrum) | in-column | Thermo T3 | surface-specific contrast |
-| In-lens BSE (**T1**-type) | high-energy BSE | in-lens | Thermo T1, Zeiss EsB | Z-contrast at 1–5 kV, pA currents |
-| Chamber BSE diode | BSE | chamber | "SSD-BSD", CBS, AsB | Z-contrast ≥ 5 kV, low vacuum |
-| Low-vacuum SE | gas-amplified SE | chamber | LVD, GSED, VPSE | uncoated insulators |
-| EDS **SDD** / Si(Li)<sup>42</sup> | X-rays | chamber | — | elemental composition |
-
-On Thermo Fisher's Trinity system<sup>43</sup> T1 (lower in-lens) collects high-energy BSEs, SEs are focused through T1 onto
-T2, and the lowest-energy SEs (< 2 eV) reach T3; the T3 collection efficiency in the planner is derived from the
-Chung–Everhart spectrum. The planner picks the detector a microscopist would: T1 for Z-contrast below the chamber
-diode's ~4 kV threshold, T2/T3 for low-kV surface work, the ETD at higher kV, the LVD for insulators, and it drops
-immersion detectors for ferromagnetic samples. Below 4 kV the BSE contrast uses a 20 000-electron MC rescaled to
-the Hunger–Küchler value at 4 keV. Probe current is capped at 100 pA for insulating or beam-sensitive samples.
-
-**EDS plan** (goal "Elemental analysis"): E₀ for overvoltage U ≥ 2 (26); detected rate per element
-$R=(I/e)\,N_x\,\Omega/4\pi$ with MC-generated photons per electron $N_x$ and $\Omega=A/d^2$ (27); probe current
-as an operator chooses it: the **lowest** setting on the current ladder that gives a 1 % spot analysis of the weakest
-line within 30 s and a 256² map (≥ 25 counts/pixel) within 10 min, never beyond 30 % dead time of a paralysable
-detector, $1-e^{-\mathrm{ICR}\,\tau}$, τ ≈ 2 µs (SDD) or 20 µs (Si(Li)), and ≤ 0.1 nA for charging or
-beam-sensitive samples (28). An earlier version always pushed the detector to 30 % dead time; that maximises
-throughput but asked for ~16 nA on TiC, where 1.6 nA already gives a 1 % Ti analysis in 3 s. **Soft lines**
-(< 1 keV: B, C, N, O, F K) lose X-rays to absorption in the sample (Lec 20) and to the detector window. Their
-generated rate is multiplied by the efficiency measured at 5 kV on the NIST archive (Sec. III L): B K 0.12, C K 0.51,
-O K 0.53 of a 1–2 keV line, interpolated in ln E (an earlier fixed 0.1 was 5× low for C and O). Above 6 kV the X-rays
-are generated deeper and absorbed more, so the rate is shown as an upper bound (≤). Soft lines do not set the current
-when harder lines exist. Each line also carries the expected error of standards-based quantification at 5 kV
-(median / 95 %: ±3.5 / 7.5 % below 0.4 keV, ±1.2 / 4.4 % at 0.4–1 keV, ±1.1 / 3.4 % above 1 keV);
-**Low-voltage mode** (5 kV): transition and heavy elements whose K line is not excited are measured on their L or M
-line. The rate is the pure-element rate relative to pure Si K, measured on the NIST archive's SDDs (Ti L 0.10, Fe L 0.51,
-Ni L 0.94, Cu L 1.22, W M 0.60, Au M 0.43, Te L 0.02, …; `LOW_KV_LINES`), × the mass fraction (k ≈ C; matrix
-effects ignored). The X-ray range falls 5–10× (Fe₃O₄: 1.17 µm at 15 kV → 0.18 µm at 5 kV), and the overvoltage plan
-suggests it when its range exceeds the feature. **Pulse processor**: fast (τ ≈ 0.5 µs), medium (2 µs) or high
-resolution (6 µs), the range measured on the archive. **Rate calibration**: the net Si K rate on pure Si at 5 kV on
-the user's own detector sets the effective solid angle (absolute rates differ ~4× between instruments). The 95 %
-interval quoted is ±2·√(1 %² + 1.5 %²) ≈ ±3.6 % relative at the planned live time;
-**Beam-energy dependence and heavy elements** (Sec. III M, NIST platinum-ore data set, 20 kV): the soft-line efficiency
-falls with E₀ because X-rays are generated deeper (same SDD: C K 0.33 → 0.15, O K 0.69 → 0.22 from 5 to 20 kV);
-the planner interpolates in ln E₀ between the 5 and 20 kV tables (C K 0.51 → 0.22, O K 0.53 → 0.17) and flags rates
-above 21 kV as upper bounds. Elements without a usable K line (Pt …) are measured on L/M lines with the yield of a pure
-standard relative to Si K (Pt Mα 0.32, Pt Lα 0.051 at 20 kV; the 5 kV table for others). Each line also gets a
-**detection limit** $c_L=3.29\sqrt{B}/(R_{100}\,t)$, the Currie limit,<sup>44</sup> with B the continuum counts in the peak window during the live time t and $R_{100}$ the net rate of the pure element  (29), for a 100 s spot and one map pixel, with a Kramers continuum<sup>45</sup>
-$dN_B/dE = 1.5\times10^{-6}\,\bar Z\,(E_0-E)/E$ photons per electron per keV into 4π  (30), with the constant fitted on that map;
-live time for 1 % precision, $N=1/p^2$ (Lec 18) (31); X-ray spatial resolution from Eq. (12) and map pixel/dwell/time.
-Example: NiAl/Ni₃Al, 30 mm² SDD at 40 mm → 20 kV, 0.8 nA, 19 kcps in / 19 kcps out (4% dead), ~2.5 s for 1 % on Ni Kα;
-X-ray range 1.6 µm. Note: EDS uses an SDD (silicon drift detector); "SSD" usually denotes the solid-state BSE diode.
-
-### L. Experimental data and image scoring (`semtwin/experimental.py`, `imaging.feature_visibility`)
-
-The contrast used by the planner and the simulated images comes from, in order: **measured η** placed in
-`validation/data/experimental_eta.csv` (interpolated in log E₀ per element, mixing rule for compounds); the
-**Hunger–Küchler fit to measured data** (4–40 keV); below 4 keV, where no fit applies, a 20 000-electron MC
-rescaled to the experimental value at 4 keV. Measured tables can be transcribed from Joy's database<sup>16</sup> or imported
-from the open ASCII database of Akbari *et al.*<sup>46</sup> with `experimental.load_akbari_ascii(path, Z)`; they then
-also appear in the η(Z) comparison of Sec. III A. Every simulated image is **scored** with the ideal-observer form of the Rose criterion,
-$d'=\sqrt{\sum_p (S_\text{with}-S_\text{without})^2/S_\text{with}}\ge5$  (32), computed by rendering the noise-free image with and
-without each graded test feature (inclusions for composition goals; debris particle and scratch for topography goals) — it is zero when a
-"feature" has no contrast (e.g. a single material) and is not fooled by neighbouring features. Each image also
-reports its edge sharpness, so a smoother-looking image at high kV is not mistaken for a sharper one.
-
-**Test sample and display** (`imaging.microstructure_phantom`, `semtwin/plan_images.py`). Bulk, cross-section and
-thin-film samples are drawn as a polished microstructure: matrix grains (±1.2 % orientation contrast, faint
-grain-boundary grooves), irregular precipitates, many on grain boundaries, fine polishing scratches, and a slight
-relief on the second phase. The graded test inclusions (0.5×, 1×, 2×, 4× the feature size), a debris particle and a
-deep scratch are embedded in it; only these are scored. A single material is drawn as a nodular etched or deposited
-surface with debris and pits, except for metals and alloys in bulk or cross-section: there the image shows grains in
-orientation (channelling) contrast (±5 %, at least 30 nm wide; columnar along the growth direction with faint FIB
-curtaining in a cross-section), as in a Helios TLD image of a NiCr cross-section at 3 kV. Before this, a 1 nm
-"smallest feature" shrank the surface texture below the pixel size, the auto contrast stretched pure noise to full
-range, and the high-resolution plan looked far worse than the real image. High-resolution plans are shown as a
-512 × 512 crop, and a detector that collects < 3 electrons per pixel is shown as "no usable signal" instead of a
-black square. BSE images use the calibrated weak tilt response of annular and in-lens detectors
-(Sec. III G). The display is the microscope's auto contrast/brightness set on the sample, not on a bright debris rim,
-with soft highlight roll-off. It never inverts contrast: the operator map measured on particle images is used only
-when the particles are brighter than the substrate, as they were in those images. The scan filter starts each line
-in steady state, so the left edge is not dark. The images are a 256 × 256 crop of the **planned frame at the planned pixel size**
-(≥ 4 pixels across the smallest feature, but no finer than half the probe; for larger features the field is 64× the feature size), each pixel with the planned dose:
-what the microscope screen shows at that magnification. For particles on a substrate the BSE material contrast
-uses the same Monte Carlo feature-retention blur as embedded features (where the beam lands decides the signal),
-not the substrate's BSE exit radius: the latter (270 nm for carbon at 7 kV) had smeared 50 nm Au particles into the
-film. The substrate mottling and detector collection shading, measured on 50–150 µm calibration fields, are scaled
-down to the field shown (a 3 µm field sees only a gentle ramp), and the SE mottling has zero mean so it cannot
-shift the substrate level. An earlier version drew the same field
-with 4.6× finer pixels at the same dwell. That put ~21× more electrons on every feature than the plan does and made
-weak settings look visible (TiC/Si, ETD 15 kV 0.8 nA: d′ = 14 against 3.4 at the planned pixel, where the planner
-correctly reports C·√N = 3.1 < 5). Now image scoring and planner agree. The app and a 12-sample gallery check (`validation/plan_image_gallery.py`, Sec. III C) use the same code: every
-recommended setting in the gallery reaches pixel SNR ≥ 25 in one frame.
-
-### M. Materials library (`semtwin/materials.py`)
-
-60 elements H–Bi (55 selectable as solids; atomic weights IUPAC, densities CRC), 58 compounds — oxides, **carbides** (SiC, WC, TiC, B₄C, Cr₃C₂,
-Fe₃C, TaC, ZrC, VC, Mo₂C, NbC, HfC), nitrides/borides, semiconductors, minerals, intermetallics, polymers — and
-8 engineering alloys (304 stainless, Inconel 718, Inconel 725, Ti-6Al-4V, brass, bronze, Al 6061, SAC305) at nominal
-composition; K-shell edge energies are from Bearden and Burr.<sup>47</sup> Users can add **any** material in tab ② by chemical formula (parentheses and decimal subscripts
-supported, e.g. `Ca10(PO4)6(OH)2`, `Ni0.6Al0.4`) or by picking two or more elements in at.% or wt.%. Density is
-entered or estimated by the additive-volume rule $1/\rho=\sum w_i/\rho_i$ (typically 5–15 % low for compounds,
-e.g. 6.75 vs 7.69 g/cm³ for Fe₃C; unavailable if the material contains O, N, H, F or Cl). Compound properties in all
-models use mass-fraction weighting (Secs. I B and I C). A multi-element alloy imaged on its own for phase contrast is not treated as
-one material: the plan adds its typical second phases (`materials.SECOND_PHASES`; Inconel 718/725: δ-Ni₃Nb and NbC;
-304: Cr₂₃C₆; Ti-6Al-4V: V-rich β; brass: β-brass; bronze: δ; Al 6061: Mg₂Si; SAC305: Ag₃Sn and Cu₆Sn₅), and records the
-image on a BSE detector for their Z contrast, keeping the beam settings planned for the alloy itself (Inconel 725,
-100 nm phases: in-lens BSE, 5 kV, 1.6 nA, 10 µs, the settings a user confirmed on the real alloy; only the detector
-changes). Before this, Inconel 725 alone was planned on an in-lens SE detector. The app names the assumed phases; users can add their own.
-
-### N. Assumptions
-
-Amorphous, laterally homogeneous, flat layers (no channelling/EBSD contrast); continuous slowing
-down; no SE cascade transport (SE yield is semi-empirical); conducting samples (charging only flagged);
-generated (not emitted) X-rays; Ni–Al density piecewise-linear between Al, NiAl, Ni₃Al and Ni.
-
-### O. Relation to the MASC 534 lectures
-
-**TABLE V.** MASC 534 lecture results and where each is implemented in SEM-Twin.
-
-| Lecture | Course result | Where it lives in SEM-Twin |
+| $E,\ E_0$ | Electron energy and incident beam energy | keV |
+| $J_i$ | Mean ionization energy | keV in Eq. (3) |
+| $Z_i,\ A_i$ | Atomic number and molar mass | dimensionless; g/mol |
+| $w_i,\ \rho$ | Mass fraction and material density | dimensionless; g/cm³ |
+| $N_i,\ \sigma_{el,i}$ | Atomic number density and elastic cross section | cm⁻³; cm² |
+| $a_s$ | Screening parameter | dimensionless |
+| $\lambda_{mfp},\ s$ | Elastic mean free path and sampled step length | cm |
+| $S(E)$ | Stopping-power magnitude | keV/cm |
+| $\eta,\ \delta$ | BSE coefficient and SE yield | dimensionless |
+| $\ell_{esc},\ R_{KO}$ | SE escape length and penetration-range estimate | nm; µm, converted as required |
+| $d_p,\ \lambda_e$ | FW50 probe diameter and electron wavelength | common length unit |
+| $\alpha_p,\ \phi,\ \theta$ | Probe convergence, scattering, and specimen tilt angles | rad |
+| $B_r$ | Reduced brightness | A m⁻² sr⁻¹ V⁻¹ |
+| $C_s,\ C_c$ | Spherical- and chromatic-aberration coefficients | common length unit |
+| $I_p,\ \tau$ | Probe current and pixel dwell time | A; s |
+| $C_{img},\ N,\ n_{eff}$ | Image contrast, detected count, and effective detected count | dimensionless |
+| $E_{th},\ K$ | Detector threshold energy and noise parameter | keV; keV² |
+| $t_f,\ x$ | Film thickness and Ni atomic fraction | nm; dimensionless |
+| $\Omega,\ \omega_K$ | Detector solid angle and fluorescence yield | sr; dimensionless |
+| $R_X,\ R_{100},\ t_{live}$ | X-ray count rates and EDS live time | s⁻¹; s |
+| $c_L,\ k$ | Detection limit and X-ray intensity ratio | concentration fraction or %; dimensionless |
+ 
+The models assume flat, amorphous, laterally homogeneous layers and continuous energy loss between elastic scattering
+events. A semi-empirical yield model represents SE emission without explicitly accounting for cascade transport.
+Samples are assumed to be conducting; charging is flagged but is not simulated. Generated X-ray intensities are
+corrected using measured soft-line efficiencies, without an explicit specimen absorption correction. These assumptions
+define the scope of the predictions and the limitations discussed in Sec. IV A.
+ 
+#### 6. Relation to MASC 534 lectures
+ 
+Table II maps the course results to the place where SEMulator implements them.
+ 
+**TABLE II.** MASC 534 lecture results and where each is implemented in SEMulator.
+ 
+| Lecture | Course result | Where it lives in SEMulator |
 |---|---|---|
 | 6 Vacuum systems | gas mean free path; monolayer time ≈ 2.5×10⁻⁶ Torr·s / p | tab ① Vacuum; gas-skirt model |
-| 7 Beer's law | $P=1-e^{-x/\lambda}$, $\lambda=1/N\sigma$ | MC free path (Eq. 2); beam loss in gas |
-| 8 RBS / two-body kinematics | $E_2/E_0=4m_1m_2/(m_1+m_2)^2$, displacement ~25 eV | knock-on check in tab ② (SEM cannot displace atoms heavier than H) |
-| 9–10 Cross-sections, form factor | Thomas–Fermi screening $\mu=Z^{1/3}/a_0$, Rutherford high-*q* limit | screening α of the MC (derived, Sec. I B); uncertainty ±20 % on α |
-| 12–13 Inelastic scattering, range | CSDA stopping power, Kanaya–Okayama range, beam spreading | Eqs. (4) and (6), Sec. III A |
-| 14 Secondary electrons | δ = δ_PE(1+βη), δ(E₀) maximum, E₁/E₂ crossovers, λ_SE | Eq. (10), charging check (tab ②) |
-| 15 SE yield & contrast | δ(θ) = δ(0)e^{(t/λ)(1−cosθ)}; coatings (Au ≥ 10 nm, Au/Pd 3–5 nm) | Eq. (10), simulated images, coating check |
-| 16 SEM detectors & imaging | ETD chain (3.6 eV/pair, 1–3 % radiative, 10⁶ gain), SE1/SE2/SE3, contamination vs charging | tab ① ETD / in-lens pages, tab ② notes |
+| 7 Beer's law | $P = 1 - e^{-x/\lambda}$, $\lambda = 1/N\sigma$ | MC free path [Eq. (2)]; beam loss in gas |
+| 8 RBS / two-body kinematics | $E_2/E_0 = 4m_1m_2/(m_1+m_2)^2$, displacement ~25 eV | knock-on check in tab ② (SEM cannot displace atoms heavier than H) |
+| 9–10 Cross sections, form factor | Thomas–Fermi screening $\mu = Z^{1/3}/a_0$, Rutherford high-*q* limit | screening parameter of the MC [Eq. (1)]; uncertainty ±20% on $a_s$ |
+| 12–13 Inelastic scattering, range | CSDA stopping power, Kanaya–Okayama range, beam spreading | Eq. (3) and the Kanaya–Okayama range, Sec. III A |
+| 14 Secondary electrons | δ = δ_PE(1+βη), δ(E₀) maximum, E₁/E₂ crossovers, λ_SE | Eq. (5), charging check (tab ②) |
+| 15 SE yield & contrast | δ(θ) = δ(0)e^{(t/λ)(1−cos θ)}; coatings (Au ≥ 10 nm, Au/Pd 3–5 nm) | Eq. (5), simulated images, coating check |
+| 16 SEM detectors & imaging | ETD chain (3.6 eV/pair, 1–3% radiative, 10⁶ gain), SE1/SE2/SE3, contamination vs charging | tab ① ETD / in-lens pages, tab ② notes |
 | 17 BSE | Niedrig thin-film η, Z and tilt dependence, diode 3.6 eV/pair | Sec. III A (η vs. Z, thin films), BSE detector page |
-| 18 Statistics | Poisson noise, Rose SNR > 5, error propagation in quadrature | planner (Eqs. 14–15), uncertainty budget (Eq. 19) |
-| 19–21 Core-level spectroscopy, X-ray quantification & detectors | ionization → fluorescence yield ω, Anderson–Hasler range, k-ratios, Fano-limited EDS resolution | thin-film EDS (tab ④), EDS page, Eq. (12) |
-
----
+| 18 Statistics | Poisson noise, Rose SNR > 5, error propagation in quadrature | Rose criterion and Eq. (7); uncertainty budget (Table VII) |
+| 19–21 Core-level spectroscopy, X-ray quantification & detectors | ionization → fluorescence yield ω, Anderson–Hasler range, k-ratios, Fano-limited EDS resolution | thin-film EDS (`examples/unknown_sample_demo.py`), EDS page, Eq. (8) |
 
 ## II. METHODS
 
