@@ -1367,71 +1367,53 @@ own verification here — e.g. who checked which equations against which source.
 
 ## REFERENCES
 
-_Team: before submission, confirm each entry against the original source (journal, volume, first page, year)._
+1. J. I. Goldstein, D. E. Newbury, J. R. Michael, N. W. M. Ritchie, J. H. J. Scot,t and D. C.
+Joy, Scanning Electron Microscopy and X-Ray Microanalysis, 4th ed. (Springer, New York, 2018). htpts://doi.org/10.1007/978-1-4939-6676-9
+2. L. Reimer, Scanning Electron Microscopy: Physics of Image Formation and
+Microanalysis, 2nd ed. (Springer, Berlin, 1998). htpts://doi.org/10.1007/978-3-540-38967-5
+3. Y.-T. Shao, MASC 534 Materials Characterization, lecture notes, Lectures 1–22
+(University of Southern California, Los Angeles, CA, Fall 2026).
+4. D. C. Joy, Monte Carlo Modeling for Electron Microscopy and Microanalysis (Oxford
+University Press, New York, 1995).
+5. D. C. Joy and S. Luo, Scanning 11, 176 (1989). htpts://doi.org/10.1002/sca.4950110404
+6. H. Bethe, Ann. Phys. (Leipzig) 397, 325 (1930).
+7. M. J. Berger and S. M. Seltzer, in Studies in Penetration of Charged Particles in Matetr,
+Nuclear Science Series Report No. 39, NAS-NRC Publication 1133 (National Academy of Sciences, Washington, DC, 1964), p. 205.
+8. K. Kanaya and S. Okayama, J. Phys. D: Appl. Phys. 5, 43 (1972).
+htpts://doi.org/10.1088/0022-3727/5/1/308
+9. H.-J. Hunger and L. Küchler, Phys. Status Solidi A 56, K45 (1979).
+10. H. Seiler, J. Appl. Phys. 54, R1 (1983). htpts://doi.org/10.1063/1.332840
+11. Y. Lin and D. C. Joy, Surf. Interface Anal. 37, 895 (2005).
+12. J. E. Barth and P. Kruit, Optik 101, 101 (1996).
+13. C. W. Hagen and P. Kruit, J. Vac. Sci. Technol. B 27, 2654 (2009).
+htpts://doi.org/10.1116/1.3237132
 
-1. J. I. Goldstein, D. E. Newbury, J. R. Michael, N. W. M. Ritchie, J. H. J. Scott, and D. C. Joy, *Scanning Electron Microscopy and X-Ray Microanalysis*, 4th ed. (Springer, New York, 2018). https://doi.org/10.1007/978-1-4939-6676-9
-2. L. Reimer, *Scanning Electron Microscopy: Physics of Image Formation and Microanalysis*, 2nd ed. (Springer, Berlin, 1998). https://doi.org/10.1007/978-3-540-38967-5
-3. Y.-T. Shao, *MASC 534 Materials Characterization*, lecture notes, Lectures 1–22 (University of Southern California, Los Angeles, CA, Fall 2026).
-4. D. C. Joy, *Monte Carlo Modeling for Electron Microscopy and Microanalysis* (Oxford University Press, New York, 1995).
-5. D. C. Joy and S. Luo, Scanning **11**, 176 (1989). https://doi.org/10.1002/sca.4950110404
-6. M. J. Berger and S. M. Seltzer, in *Studies in Penetration of Charged Particles in Matter*, Nuclear Science Series Report No. 39, NAS-NRC Publication 1133 (National Academy of Sciences, Washington, DC, 1964), p. 205.
-7. H. Bethe, Ann. Phys. (Leipzig) **397**, 325 (1930).
-8. C. J. Powell, Rev. Mod. Phys. **48**, 33 (1976).
-9. W. Bambynek, B. Crasemann, R. W. Fink, H.-U. Freund, H. Mark, C. D. Swift, R. E. Price, and P. V. Rao, Rev. Mod. Phys. **44**, 716 (1972).
-10. K. Kanaya and S. Okayama, J. Phys. D: Appl. Phys. **5**, 43 (1972). https://doi.org/10.1088/0022-3727/5/1/308
-11. W. Reuter, in *Proceedings of the 6th International Conference on X-Ray Optics and Microanalysis*, edited by G. Shinoda, K. Kohra, and T. Ichinokawa (University of Tokyo Press, Tokyo, 1972), p. 121.
-12. H.-J. Hunger and L. Küchler, Phys. Status Solidi A **56**, K45 (1979).
-13. F. Arnal, P. Verdier, and P.-D. Vincensini, C. R. Acad. Sci. Paris **268**, 1526 (1969).
-14. H. Seiler, J. Appl. Phys. **54**, R1 (1983). https://doi.org/10.1063/1.332840
-15. Y. Lin and D. C. Joy, Surf. Interface Anal. **37**, 895 (2005).
-16. D. C. Joy, *A Database of Electron–Solid Interactions*, revision 04-02 (University of Tennessee, Knoxville, TN, 2004).
-17. C. A. Anderson and M. F. Hasler, in *Proceedings of the 4th International Conference on X-Ray Optics and Microanalysis*, edited by R. Castaing, P. Deschamps, and J. Philibert (Hermann, Paris, 1966), p. 310.
-18. J. E. Barth and P. Kruit, Optik **101**, 101 (1996).
-19. C. W. Hagen and P. Kruit, J. Vac. Sci. Technol. B **27**, 2654 (2009). https://doi.org/10.1116/1.3237132
-20. M. S. Bronsgeest, J. E. Barth, L. W. Swanson, and P. Kruit, J. Vac. Sci. Technol. B **26**, 949 (2008). https://doi.org/10.1116/1.2907780
-21. Thermo Fisher Scientific, *Apreo ChemiSEM datasheet* DS0508 (Thermo Fisher Scientific, Hillsboro, OR). https://assets.thermofisher.com/TFS-Assets/MSD/Datasheets/apreo-chemisem-system-ds0508-en.pdf
-22. FEI Company, *Inspect S50 product data sheet* (FEI Company, Hillsboro, OR).
-23. A. Rose, Adv. Electron. Electron Phys. **1**, 131 (1948).
-24. D. Drouin, A. R. Couture, D. Joly, X. Tastet, V. Aimez, and R. Gauvin, Scanning **29**, 92 (2007). https://doi.org/10.1002/sca.20000
-25. M. Bielicka, M. Lubecka, A. Wasilewska, U. Klekotka, and B. Kalska-Szostko, Measurement **253**, 117513 (2025).
-26. S. Dushman, Phys. Rev. **21**, 623 (1923). https://doi.org/10.1103/PhysRev.21.623
-27. R. H. Fowler and L. Nordheim, Proc. R. Soc. London, Ser. A **119**, 173 (1928). https://doi.org/10.1098/rspa.1928.0091
-28. D. B. Langmuir, Proc. IRE **25**, 977 (1937).
-29. P. W. Hawkes and E. Kasper, *Principles of Electron Optics*, Vol. 1 (Academic Press, London, 1989).
-30. W. Glaser, Z. Phys. **117**, 285 (1941). https://doi.org/10.1007/BF01676330
-31. D. B. Williams and C. B. Carter, *Transmission Electron Microscopy*, 2nd ed. (Springer, New York, 2009), Sec. 6.6. https://doi.org/10.1007/978-0-387-76501-3
-32. University of Melbourne MCFP Learning Centre, *Scanning Electron Microscopy: Stigmatism*. https://eng.unimelb.edu.au/nanomaterials/learning-centre/courses/scanning-electron-microscopy/getting-good-images/stigmatism
-33. C. E. Lyman, Microsc. Today **27**(3), 32 (2019). https://doi.org/10.1017/S1551929519000476
-34. M. S. Chung and T. E. Everhart, J. Appl. Phys. **45**, 707 (1974). https://doi.org/10.1063/1.1663306
-35. G. D. Danilatos, Adv. Electron. Electron Phys. **71**, 109 (1988).
-36. H. G. J. Moseley, Philos. Mag. **26**, 1024 (1913).
-37. I. Utke, P. Hoffmann, and J. Melngailis, J. Vac. Sci. Technol. B **26**, 1197 (2008).
-38. K. Fuchs, Math. Proc. Cambridge Philos. Soc. **34**, 100 (1938).
-39. E. H. Sondheimer, Adv. Phys. **1**, 1 (1952).
-40. R. Castaing, Ph.D. thesis, University of Paris, 1951.
-41. T. E. Everhart and R. F. M. Thornley, J. Sci. Instrum. **37**, 246 (1960). https://doi.org/10.1088/0950-7671/37/7/307
-42. D. E. Newbury, "Electron-excited energy dispersive X-ray spectrometry at high speed and at high resolution: silicon drift detectors and microcalorimeters," National Institute of Standards and Technology publication (unpublished).
-43. Thermo Fisher Scientific, *Apreo Trinity Detection System*, white paper WP0014 (Thermo Fisher Scientific, Hillsboro, OR). https://assets.thermofisher.com/TFS-Assets/MSD/Reference-Materials/apreo-trinity-detection-system-materials-science-white-paper-wp0014.pdf
-44. L. A. Currie, Anal. Chem. **40**, 586 (1968).
-45. H. A. Kramers, Philos. Mag. **46**, 836 (1923).
-46. F. Akbari, D. Shvydka, and E. I. Parsai, Med. Phys. **50**, 5920 (2023).
-47. J. A. Bearden and A. F. Burr, Rev. Mod. Phys. **39**, 125 (1967).
-48. H. Niedrig, J. Appl. Phys. **53**, R15 (1982). https://doi.org/10.1063/1.331005
-49. J. Immerkær, Comput. Vis. Image Underst. **64**, 300 (1996).
-50. SSHADE solid-spectroscopy database, entries for lanthanum phosphate (monazite-(La)) and gadolinium phosphate (monazite-(Gd)). https://www.sshade.eu
-51. Rahul V. M., V. Balaji, and S. Narendranath, Results Eng. **18**, 101141 (2023). https://doi.org/10.1016/j.rineng.2023.101141
-52. C.-L. Hwang and K. Yoon, *Multiple Attribute Decision Making: Methods and Applications* (Springer, Berlin, 1981).
-53. J. Kennedy and R. Eberhart, in *Proceedings of the IEEE International Conference on Neural Networks* (IEEE, Perth, 1995), Vol. 4, p. 1942.
-54. B.-I. Bachmann, M. Stiefel, M. Müller, and F. Mücklich, *A Systematically Designed Open-Access SEM Dataset and Robustness Benchmark for Machine Learning-Based Microstructure Segmentation: A High-Chromium Cast Iron Case Study* (Zenodo, 2026), data set, version 1. https://doi.org/10.5281/zenodo.21931379
-55. Z. J. Radzimski, Scanning Microsc. **1**(3), 11 (1987).
-56. A. Liebel, H. Soltau, R. Eckhardt, *et al.*, Microsc. Microanal. **17**(S2) (2011), abstract only.
-57. A. Šakić, L. K. Nanver, G. van Veen, *et al.*, "Solid-state backscattered-electron detector for sub-keV imaging in scanning electron microscopy," TU Delft repository (2011). https://repository.tudelft.nl/record/uuid:70dd658f-eab3-46fb-8485-29b1db43c785
-58. P. J. Schubert, R. Saxena, and J. Kornfeld, Nat. Commun. **15**, 948 (2024). https://doi.org/10.1038/s41467-024-45042-3
-59. J. Binding, S. Mikula, and W. Denk, Microsc. Microanal. **19**, 38 (2013). https://doi.org/10.1017/S1431927612013852
-60. D. E. Newbury and N. W. M. Ritchie, *Data to accompany "Low Electron Beam Energy X-ray Microanalysis: The Adventure Continues!"* (National Institute of Standards and Technology, Gaithersburg, MD, 2023), data set ark:/88434/mds2-2853. https://data.nist.gov/od/id/mds2-2853
-61. N. W. M. Ritchie, Microsc. Microanal. **15**, 454 (2009).
-62. N. W. M. Ritchie, *SEM/EDS Hyperspectral Data Set from Platinum Group Mineral Ore Embedded in Epoxy* (National Institute of Standards and Technology, Gaithersburg, MD, 2021), data set. https://doi.org/10.18434/mds2-2471
-63. F. Salvat, A. Jablonski, and C. J. Powell, Comput. Phys. Commun. **165**, 157 (2005).
-64. G. Cliff and G. W. Lorimer, J. Microsc. **103**, 203 (1975).
-65. K. F. J. Heinrich, in *Proceedings of the 11th International Congress on X-Ray Optics and Microanalysis*, edited by J. D. Brown and R. H. Packwood (University of Western Ontario, London, Ontario, 1986), p. 67.
-66. F. Salvat, *PENELOPE-2018: A Code System for Monte Carlo Simulation of Electron and Photon Transport* (OECD Nuclear Energy Agency, Boulogne-Billancourt, 2019).
+14. A. Rose, Adv. Electron. Electron Phys. 1, 131 (1948).
+15. Z. J. Radzimski, Scanning Microsc. 1(3), 11 (1987).
+16. C. J. Powell, Rev. Mod. Phys. 48, 33 (1976).
+17. W. Bambynek, B. Crasemann, R. W. Fink, H.-U. Freund, H. Mark, C. D. Swif,t R. E. Price,
+and P. V. Rao, Rev. Mod. Phys. 44, 716 (1972).
+18. L. A. Currie, Anal. Chem. 40, 586 (1968).
+19. D. Drouin, A. R. Couture, D. Joly, X. Tastet, V. Aimez, and R. Gauvin, Scanning 29, 92
+(2007). htpts://doi.org/10.1002/sca.20000
+20. M. Bielicka, M. Lubecka, A. Wasilewska, U. Klekotka, and B. Kalska-Szostko,
+Measurement 253, 117513 (2025).
+21. Thermo Fisher Scientifci, Apreo ChemiSEM datasheet DS0508 (Thermo Fisher
+Scientifci, Hillsboro, OR). htpts://assets.thermofsiher.com/TFS-Assets/MSD/Datasheets/apreo-chemisem-system -ds0508-en.pdf
+22. FEI Company, Inspect S50 product data sheet (FEI Company, Hillsboro, OR).
+23. B.-I. Bachmann, M. Stiefel, M. Müller, and F. Mücklich, A Systematically Designed
+Open-Access SEM Dataset and Robustness Benchmark for Machine Learning-Based Microstructure Segmentation: A High-Chromium Cast Iron Case Study (Zenodo, 2026), data set, version 1. htpts://doi.org/10.5281/zenodo.21931379
+24. D. E. Newbury and N. W. M. Ritchie, Data to accompany "Low Electron Beam Energy
+X-ray Microanalysis: The Adventure Continues!" (National Institute of Standards and Technology, Gaithersburg, MD, 2023), data set ark:/88434/mds2-2853. htpts://data.nist.gov/od/id/mds2-2853
+25. N. W. M. Ritchie, SEM/EDS Hyperspectral Data Set from Platinum Group Mineral Ore
+Embedded in Epoxy (National Institute of Standards and Technology, Gaithersburg, MD, 2021), data set. htpts://doi.org/10.18434/mds2-2471
+26. P. J. Schubert, R. Saxena, and J. Kornfeld, Nat. Commun. 15, 948 (2024).
+htpts://doi.org/10.1038/s41467-024-45042-3
+27. W. Reuter, in Proceedings of the 6th International Conference on X-Ray Optics and
+Microanalysis, edited by G. Shinoda, K. Kohra, and T. Ichinokawa (University of Tokyo Press, Tokyo, 1972), p. 121.
+28. A. Šakić, L. K. Nanver, G. van Veen, et al., "Solid-state backscatetred-electron detector
+for sub-keV imaging in scanning electron microscopy," TU Delf trepository (2011). htpts://repository.tudelf.tnl/record/uuid:70dd658f-eab3-46f-b8485-29b1db43c785
+29. N. W. M. Ritchie, Microsc. Microanal. 15, 454 (2009).
+30. F. Salvat, PENELOPE-2018: A Code System for Monte Carlo Simulation of Electron and
+Photon Transport (OECD Nuclear Energy Agency, Boulogne-Billancourt, 2019).
+31. F. Salvat, A. Jablonski, and C. J. Powell, Comput. Phys. Commun. 165, 157 (2005).
