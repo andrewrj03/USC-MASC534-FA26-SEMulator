@@ -71,8 +71,7 @@ interactions progressively reduce its energy. Together, these processes determin
 deposition, and backscattering.<sup>4</sup> A screened Rutherford cross section with a relativistic correction
 describes elastic scattering:
  
-$$\sigma_{el} = 5.21\times10^{-21}\,\frac{Z^2}{E^2}\,\frac{4\pi}{a_s(1+a_s)}\left(\frac{E+511}{E+1024}\right)^2\ \text{cm}^2,\qquad a_s = 3.4\times10^{-3}\,\frac{Z^{0.67}}{E}. \tag{1}$$
- 
+$$\sigma_{el} = 5.21\times10^{-21} \frac{Z^2}{E^2} \frac{4\pi}{a_s(1+a_s)}\left(\frac{E+511}{E+1024}\right)^2\ \text{cm}^2,\qquad a_s = 3.4\times10^{-3} \frac{Z^{0.67}}{E}.\qquad\text{(1)}$$ 
 Here, $E$ is the electron energy in keV, $Z$ is the atomic number, and $a_s$ is the dimensionless screening parameter.
 The cross section represents an effective area associated with the probability of scattering and, based on
 Thomas–Fermi screening, $a_s$ approximately accounts for shielding of the nucleus by atomic electrons, which modifies
@@ -81,10 +80,10 @@ the electric field experienced by the incident electron, particularly during sma
 The cross section and atomic number density determine the elastic mean free path. The model samples the distance to
 the next elastic event and the deflection angle using:
  
-$$\lambda_{mfp} = \Big(\sum_i N_i\,\sigma_{el,i}\Big)^{-1},\qquad N_i = \frac{N_A\,\rho\,w_i}{A_i},$$
- 
-$$s = -\lambda_{mfp}\ln R_1,\qquad \cos\phi = 1 - \frac{2a_sR_2}{1+a_s-R_2}. \tag{2}$$
- 
+$$\lambda_{mfp} = \Big(\sum_i N_i \sigma_{el,i}\Big)^{-1},\qquad N_i = \frac{N_A \rho w_i}{A_i},$$
+
+$$s = -\lambda_{mfp}\ln R_1,\qquad \cos\phi = 1 - \frac{2a_sR_2}{1+a_s-R_2}.\qquad\text{(2)}$$
+
 Here, $N_A$ is Avogadro's constant, $\rho$ is the material density, and $w_i$ and $A_i$ are the mass fraction and molar
 mass of element $i$, respectively. With $\rho$ in g/cm³ and $A_i$ in g/mol, $N_i$ is expressed in cm⁻³, and
 $\lambda_{mfp}$ and $s$ are expressed in cm.
@@ -97,13 +96,13 @@ distributions. Repeated sampling therefore produces a statistical distribution o
 Along each step, the electron also transfers energy to the specimen through inelastic interactions. Their cumulative
 effect is represented by the Joy–Luo modified Bethe stopping power:<sup>5,6</sup>
  
-$$S(E) \equiv \left|\frac{dE}{ds}\right| = 78\,500\,\frac{\rho}{E}\sum_i \frac{w_i Z_i}{A_i}\ln\!\left[\frac{1.166\,(E + k_iJ_i)}{J_i}\right]\ \text{keV/cm},\qquad k_i = 0.731+0.0688\log_{10}Z_i. \tag{3}$$
- 
+$$S(E) \equiv \left|\frac{dE}{ds}\right| = 78\ 500 \frac{\rho}{E}\sum_i \frac{w_i Z_i}{A_i}\ln\left[\frac{1.166 (E + k_iJ_i)}{J_i}\right]\ \text{keV/cm},\qquad k_i = 0.731+0.0688\log_{10}Z_i.\qquad\text{(3)}$$
+
 The mean ionization energy $J_i$ summarizes the electronic excitation response of element $i$ in the stopping-power
 calculation. It is estimated as<sup>7</sup>
  
-$$J_i = 9.76\,Z_i + 58.5\,Z_i^{-0.19}\ \text{eV}.$$
- 
+$$J_i = 9.76 Z_i + 58.5 Z_i^{-0.19}\ \text{eV}.$$
+
 Before evaluation of Eq. (3), $J_i$ is converted to keV so that it has the same units as $E$ and the logarithm has a
 dimensionless argument.
  
@@ -117,8 +116,8 @@ scattering events; each electron can undergo many successive events along its tr
  
 The simulated penetration is also compared with the Kanaya–Okayama range estimate:<sup>8</sup>
  
-$$R_{KO} = \frac{0.0276\,A\,E_0^{1.67}}{Z^{0.89}\,\rho}\ \ \mu\text{m},$$
- 
+$$R_{KO} = \frac{0.0276 A E_0^{1.67}}{Z^{0.89} \rho}\ \ \mu\text{m},$$
+
 where $E_0$ is the incident energy in keV, $A$ is the molar mass in g/mol, and $\rho$ is the density in g/cm³. This
 expression provides an approximate penetration range; it does not directly represent image resolution or the depth of
 information for every detected signal.
