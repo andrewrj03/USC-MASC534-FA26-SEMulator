@@ -864,19 +864,6 @@ We thank Dr. Yu-Tsun Shao for his valuable feedback and guidance, which helped s
 Claude (Anthropic) was used to assist with code, documentation, and validation-script development. ChatGPT was used to verify the sources used by Claude as well as search for relevant data sets for training the model. All generated work was reviewed by the team, which independently checked equations against the cited literature, verifeid units and hand calculations, and compared model outputs with published data.
 
 
-### Data availability
-
-The data that support the findings are in `validation/data/` (derived tables, maps and calibrations) and
-`docs/validation_results.md`. Raw data are available from the cited sources: Refs. 54, 58, 60
-and 62.
-
-### Use of AI tools
-
-Claude (Anthropic) was used to draft code, documentation and validation scripts. The team verified
-every implemented equation against the primary references listed under References, checked units and hand-calculated
-values (unit tests in `tests/`), and compared outputs against literature fits. _[Team: describe your
-own verification here — e.g. who checked which equations against which source.]_
-
 ---
 
 ## REFERENCES
